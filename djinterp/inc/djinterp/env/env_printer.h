@@ -159,8 +159,8 @@ TABLE OF CONTENTS
     #include "./cpp/env_cpp_features.h"       // D_ENV_CPP_FEATURE_*
 #endif
 // re_std
-#include "../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t;
-                                             // RE_STD_HAS_INT64
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint32_t;
+                                       // RE_STD_HAS_INT64
 
 #if !defined(D_STATIC_INLINE)
     #error "env_printer.h needs D_STATIC_INLINE; set D_CFG_DEFINE_INLINE to 1"

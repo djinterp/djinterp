@@ -161,8 +161,7 @@ d_internal_desc_gen_layout_head(
         "#define DJINTERP_C_DESC_LAYOUT_H 1",
         "",
         "// re_std",
-        "#include \"../../../re_std/c/cstdint/dstdint.h\"  // uint8_t ... "
-        "uint64_t",
+        "#include <re_std/c/cstdint/dstdint.h>  // uint8_t ... uint64_t",
         "// djinterp",
         "#include \"../../config/c/desc/cfg_desc_session.h\"  // D_CFG_DESC_*",
         "",

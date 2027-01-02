@@ -97,7 +97,7 @@ TABLE OF CONTENTS
 #include "../../../c/option/option_env_registry.h"  // the program's registry
 #include "../../../c/util/sink_common.h"            // struct dj_pack_sink
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
+#include <re_std/c/cstdint/dstdint.h>  // RE_STD_HAS_INT64
 
 #if RE_STD_HAS_INT64
 

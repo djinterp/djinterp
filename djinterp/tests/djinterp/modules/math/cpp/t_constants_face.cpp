@@ -17,6 +17,7 @@
 * of's constants and rational composes as it did.
 *
 *   Build (from the repo root), at any level from C++98:
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     c++ -std=c++98 -Wall -Wextra -Werror -pedantic-errors -Iinc              \
 *         tests/djinterp/modules/math/cpp/t_constants_face.cpp                 \
 *         -o t_constants -lm
@@ -39,7 +40,7 @@
 #include <cstring>  // std::strcmp
 // re_std
 // re_std::is_same
-#include "../../../../../inc/re_std/cpp/type_traits/is_same.hpp"
+#include <re_std/cpp/type_traits/is_same.hpp>
 
 namespace
 {

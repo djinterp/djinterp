@@ -70,12 +70,13 @@ function(djinterp_unclaimed_sources _out)
 endfunction()
 
 # djinterp_library_includes: a target's header folder, the tree's while it is
-# built and the installed one after
+# built and the installed one after, and re_std, which the headers include
 function(djinterp_library_includes _target)
 
     target_include_directories(${_target} PUBLIC
         "$<BUILD_INTERFACE:${DJINTERP_INC_ROOT}>"
         "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>")
+    target_link_libraries(${_target} PUBLIC re_std::re_std)
 
 endfunction()
 

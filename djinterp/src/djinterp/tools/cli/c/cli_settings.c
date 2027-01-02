@@ -37,7 +37,7 @@
 #include "../../../../../inc/djinterp/tools/cli/c/cli_plugin.h"  // dj_cli_plugin_versions
 #include "./cli_internal.h"  // d_cli_internal_getenv
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
+#include <re_std/c/cstdint/dstdint.h>  // RE_STD_HAS_INT64
 
 #if RE_STD_HAS_INT64
 

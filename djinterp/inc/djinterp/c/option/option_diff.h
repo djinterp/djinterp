@@ -40,7 +40,7 @@
 #include "./option_override.h"     // the typed sets and override
 #include "./option_diff_common.h"  // the diff's C core
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
+#include <re_std/c/cstdint/dstdint.h>  // RE_STD_HAS_INT64: its floor
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h

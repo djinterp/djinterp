@@ -9,6 +9,7 @@
 * a polygon from a std::array of points and implicit_surface.
 *
 *   Build (from the repo root), at any level from C++98:
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     c++ -std=c++98 -Wall -Wextra -Werror -pedantic-errors -Iinc              \
 *         tests/djinterp/modules/math/cpp/geometry/t_surface_face.cpp          \
 *         -o t_surface -lm

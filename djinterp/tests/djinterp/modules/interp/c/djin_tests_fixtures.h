@@ -21,7 +21,7 @@
 // djinterp
 #include "./djin_tests.h"  // the suite, and djin.h
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 // dj_tests_djin_room

@@ -21,6 +21,7 @@
 * face (src/djinterp/modules/test/c/test_suite.c), db_*.c and the layer's
 * sources but mariadb_query.c, which this file includes, and -Iinc
 * -Itests/djinterp/modules/db/c/mariadb, against the client.
+* re_std's include folder is on CPATH, as scripts/ci/re_std_env.sh puts it.
 *
 *
 * requires:  C17
@@ -36,7 +37,7 @@
 // std
 #include <string.h>  // memset
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // SIZE_MAX
 
 
 /*

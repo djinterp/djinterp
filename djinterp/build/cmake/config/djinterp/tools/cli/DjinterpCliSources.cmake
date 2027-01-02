@@ -4,9 +4,8 @@
 # The sources of djinterp's command-line kit and of the argument parser it
 # is built on, for whatever compiles them:
 #
-#     DJINTERP_ARG_PARSER_SOURCES       the parser's C sources, the sinks it
-#                                       writes through, and re_std's one C
-#                                       source
+#     DJINTERP_ARG_PARSER_SOURCES       the parser's C sources, and the sinks
+#                                       it writes through
 #     DJINTERP_CLI_SOURCES              the kit's C sources, and the option
 #                                       core, which keeps its settings
 #     DJINTERP_C_FILESYS_SOURCES        filesys, which reads and writes the
@@ -113,8 +112,7 @@ set(DJINTERP_ARG_PARSER_SOURCES
     "${_djinterp_cli_src}/c/text/text_distance.c"
     "${_djinterp_cli_src}/c/text/text_wrap.c"
     "${_djinterp_cli_src}/c/text/unicode/utf.c"
-    "${_djinterp_cli_src}/c/util/sink_common.c"
-    "${DJINTERP_ROOT}/src/re_std/c/cstdint/dstdint.c")
+    "${_djinterp_cli_src}/c/util/sink_common.c")
 
 set(DJINTERP_CLI_SOURCES
     "${_djinterp_cli_src}/tools/cli/c/cli_edit.c"

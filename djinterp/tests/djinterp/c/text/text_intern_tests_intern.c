@@ -19,7 +19,7 @@
 #include "../../../../inc/djinterp/c/text/text_intern.h"  // dj_text_intern
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_REQUIRE
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 /*

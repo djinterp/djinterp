@@ -87,7 +87,7 @@ TABLE OF CONTENTS
 #include "../../binary/decode_options.hpp"         // dec_tau<E>,
                                                    // get_length<L,E>
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint64_t
 
 
 NS_DJINTERP

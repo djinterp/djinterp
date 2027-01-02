@@ -28,8 +28,8 @@
 #include "../../../../../../inc/djinterp/tools/dawk/dxml.h"  // d_xml_next,
                                                              // d_xml_decode
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
-                                                             // uint8_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t,
+                                       // uint8_t
 
 
 // D_INTERNAL_FOLDER_TYPE

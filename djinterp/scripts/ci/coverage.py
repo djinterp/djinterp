@@ -31,7 +31,7 @@
 # path:      /scripts/ci/coverage.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.28
 #*******************************************************************************
 import argparse
 import collections
@@ -65,7 +65,7 @@ def inside(tree, path):
     if not path.startswith(tree + os.sep):
         return None
     path = os.path.relpath(path, tree).replace(os.sep, '/')
-    if not re.match(r'(inc|src)/(djinterp|re_std)/', path) or \
+    if not re.match(r'(inc|src)/djinterp/', path) or \
             '/tools/' in path or '/test/t_' in path:
         return None
     return path
@@ -127,10 +127,7 @@ def merge(kept, new):
 
 def place(path):
     """A file's module and language: ('container', 'C++')."""
-    parts = path.split('/')
-    if parts[1] == 're_std':
-        return 're_std', 'C' if parts[2] == 'c' else 'C++'
-    parts = parts[2:]
+    parts = path.split('/')[2:]
     language = 'C++' if path.endswith(('.hpp', '.cpp')) else 'C'
     if parts[0] in ('c', 'cpp'):
         return parts[1] if len(parts) > 2 else '(root)', language

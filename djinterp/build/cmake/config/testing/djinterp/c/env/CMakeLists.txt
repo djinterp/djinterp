@@ -3,8 +3,8 @@
 #
 #   Test leaf for env/env.h, in DTest's C face: the runner
 # in this directory, the section translation units globbed from the tests
-# tree, the sources under test, and DTest's C face, which
-# djinterp_c_runtime does not yet carry (a request to lane A).
+# tree, env_arch.c, which the compiler checks as it compiles it, and DTest's
+# C face, which djinterp_c_runtime does not yet carry (a request to lane A).
 #   And c_env_printer_tests: tests/unintegrated's t_env_printer.c, the
 # environment printer's report from C, a standalone program that exits 0
 # only when every check passes; it links the printer, option_env's units
@@ -24,6 +24,7 @@ djinterp_add_test_executable(c_env_tests
     SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/env_tests_runner.c"
         ${_sections}
+        "${DJINTERP_SRC_ROOT}/djinterp/env/env_arch.c"
         "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c"
     INCLUDES
         "${_tests_dir}")

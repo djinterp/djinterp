@@ -118,13 +118,13 @@ TABLE OF CONTENTS
 #include "../../c/linear_algebra/vector/vector.h"
 #include "../number_traits.hpp"               // number_traits
 // re_std
-#include "../../../../../re_std/cpp/type_traits/decay.hpp"              // decay
+#include <re_std/cpp/type_traits/decay.hpp>              // decay
 // integral_constant
-#include "../../../../../re_std/cpp/type_traits/integral_constant.hpp"
+#include <re_std/cpp/type_traits/integral_constant.hpp>
 // is_arithmetic
-#include "../../../../../re_std/cpp/type_traits/is_arithmetic.hpp"
+#include <re_std/cpp/type_traits/is_arithmetic.hpp>
 // is_same
-#include "../../../../../re_std/cpp/type_traits/is_same.hpp"
+#include <re_std/cpp/type_traits/is_same.hpp>
 // std, from C++20 (the level is known only once the root is in)
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
     #include <type_traits>               // std::is_constant_evaluated

@@ -121,7 +121,7 @@ TABLE OF CONTENTS
 #include "./test_counter_options.h"                 // dj_test_counter_options
 #include "../../../../../c/util/counter/counter.h"  // dj_counter_i64_bounded
 // re_std
-#include "../../../../../../re_std/c/cstdint/dstdint.h"  // int64_t, RE_STD_HAS_INT64
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, RE_STD_HAS_INT64
 
 // the abstract machine, only when a build opts in (section 4)
 #if D_INTERNAL_TEST_COUNTER_MACHINE

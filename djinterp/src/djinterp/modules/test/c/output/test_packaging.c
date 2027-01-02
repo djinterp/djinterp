@@ -26,7 +26,7 @@
 #include "../../../../../../inc/djinterp/c/dstring.h"  // dj_string
 #include "../../../../../../inc/djinterp/c/util/output/output_packaging.h"  // dj_output_config
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 //==============================================================================

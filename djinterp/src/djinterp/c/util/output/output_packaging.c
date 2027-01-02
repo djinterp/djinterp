@@ -18,7 +18,7 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 // D_INTERNAL_OUTPUT_NUMBER

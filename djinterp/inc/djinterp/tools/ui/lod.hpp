@@ -55,7 +55,7 @@
 // djinterp [ui]
 #include "./types.hpp"  // DScalar, NS_UI
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t
 
 
 NS_DJINTERP

@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/dynload/c/dynload_tests_load.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // std
 #include <string.h>  // strcmp, strstr
@@ -60,14 +60,14 @@ d_tests_dynload_load_basic(
 )
 {
     struct dj_tests_dynload_env         env;
-    struct dj_dynload                   loader;
+    struct dj_dynload                   loader = { 0 };
     struct dj_dynload_slot              room[4];
-    struct dj_dynload_ref               ref;
-    struct dj_dynload_ref               again;
-    struct dj_dynload_ref               copy;
+    struct dj_dynload_ref               ref    = { 0 };
+    struct dj_dynload_ref               again  = { 0 };
+    struct dj_dynload_ref               copy   = { 0 };
     struct dj_dynload_info              info;
-    const struct dj_tests_fixture_math* math = NULL;
-    const struct dj_tests_fixture_text* text = NULL;
+    const struct dj_tests_fixture_math* math   = NULL;
+    const struct dj_tests_fixture_text* text   = NULL;
     bool                                result = true;
 
     d_test_suite_test(_suite, "load_basic");
@@ -172,11 +172,11 @@ d_tests_dynload_load_unload(
 )
 {
     struct dj_tests_dynload_env         env;
-    struct dj_dynload                   loader;
+    struct dj_dynload                   loader = { 0 };
     struct dj_dynload_slot              room[2];
-    struct dj_dynload_ref               ref;
-    struct dj_dynload_ref               old;
-    struct dj_dynload_ref               copy;
+    struct dj_dynload_ref               ref    = { 0 };
+    struct dj_dynload_ref               old    = { 0 };
+    struct dj_dynload_ref               copy   = { 0 };
     struct dj_dynload_info              info;
     const struct dj_tests_fixture_math* math;
     char                                needle[600];
@@ -270,10 +270,10 @@ d_tests_dynload_load_auto_unload(
 )
 {
     struct dj_tests_dynload_env env;
-    struct dj_dynload           loader;
+    struct dj_dynload           loader = { 0 };
     struct dj_dynload_slot      room[2];
-    struct dj_dynload_ref       ref;
-    struct dj_dynload_ref       copy;
+    struct dj_dynload_ref       ref    = { 0 };
+    struct dj_dynload_ref       copy   = { 0 };
     char                        needle[600];
     int                         before;
     bool                        result = true;
@@ -329,9 +329,9 @@ d_tests_dynload_load_resident(
 )
 {
     struct dj_tests_dynload_env env;
-    struct dj_dynload           loader;
+    struct dj_dynload           loader = { 0 };
     struct dj_dynload_slot      room[2];
-    struct dj_dynload_ref       ref;
+    struct dj_dynload_ref       ref    = { 0 };
     struct dj_dynload_info      info;
     char                        needle[600];
     int                         before;
@@ -396,10 +396,10 @@ d_tests_dynload_load_versions(
 )
 {
     struct dj_tests_dynload_env env;
-    struct dj_dynload           loader;
+    struct dj_dynload           loader = { 0 };
     struct dj_dynload_slot      room[2];
-    struct dj_dynload_ref       ref;
-    struct dj_dynload_ref       other;
+    struct dj_dynload_ref       ref    = { 0 };
+    struct dj_dynload_ref       other  = { 0 };
     struct dj_dynload_info      info;
     bool                        result = true;
 
@@ -493,11 +493,11 @@ d_tests_dynload_load_capacity(
 )
 {
     struct dj_tests_dynload_env env;
-    struct dj_dynload           loader;
+    struct dj_dynload           loader = { 0 };
     struct dj_dynload_slot      room[2];
-    struct dj_dynload_ref       a;
-    struct dj_dynload_ref       b;
-    struct dj_dynload_ref       c;
+    struct dj_dynload_ref       a      = { 0 };
+    struct dj_dynload_ref       b      = { 0 };
+    struct dj_dynload_ref       c      = { 0 };
     bool                        result = true;
 
     d_test_suite_test(_suite, "load_capacity");
@@ -653,9 +653,9 @@ d_tests_dynload_load_threads(
 )
 {
     struct dj_tests_dynload_env    env;
-    struct dj_dynload              loader;
+    struct dj_dynload              loader = { 0 };
     struct dj_dynload_slot         room[2];
-    struct dj_dynload_ref          ref;
+    struct dj_dynload_ref          ref    = { 0 };
     struct dj_dynload_info         info;
     struct dj_tests_dynload_worker workers[8];
     dj_thread_t                    threads[8];
@@ -743,9 +743,9 @@ d_tests_dynload_load_kept(
 {
 #if defined(D_TESTS_DYNLOAD_HAS_NODELETE)
     struct dj_tests_dynload_env         env;
-    struct dj_dynload                   loader;
+    struct dj_dynload                   loader = { 0 };
     struct dj_dynload_slot              room[2];
-    struct dj_dynload_ref               ref;
+    struct dj_dynload_ref               ref    = { 0 };
     const struct dj_tests_fixture_math* math;
     char                                needle[600];
     int                                 before;

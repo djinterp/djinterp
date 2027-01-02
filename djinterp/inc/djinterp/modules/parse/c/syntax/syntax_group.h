@@ -65,7 +65,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../lex/lex_token.h"  // dj_token
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

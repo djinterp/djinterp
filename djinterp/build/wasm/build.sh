@@ -25,7 +25,8 @@
 #                                                   -DD_CFG_WASM_HEAP_MAX=N
 #            bash build/wasm/build.sh --cflags   the compile flags
 #            bash build/wasm/build.sh --ldflags  wasm-ld's flags
-#   needs:   clang with the wasm32 target, and llvm-ar; CC and AR name others
+#   needs:   clang with the wasm32 target, and llvm-ar; CC and AR name others;
+#            and python3, which finds re_std (scripts/ci/re_std_root.py)
 #   exit:    0 when built or printed; 1 when a compile fails; 2 when the run
 #            could not start
 #
@@ -58,9 +59,10 @@ flags() {
 }
 
 cflags() {
-    local f
+    local f re_std
     f=$(flags compile) || exit 2
-    echo $f -isystem "$libc_inc" -isystem "$tree/inc"
+    re_std=$(python3 -I "$tree/scripts/ci/re_std_root.py" --include) || exit 2
+    echo $f -isystem "$libc_inc" -isystem "$tree/inc" -isystem "$re_std"
 }
 
 ldflags() {

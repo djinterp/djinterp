@@ -1,0 +1,72 @@
+/*******************************************************************************
+* re_std [compare]                                                       compare
+*
+* compare umbrella header (extension-less, mirrors std's <compare>):
+*   Aggregates the granular per-symbol headers under
+* /include/re_std/cpp/compare/.
+*
+*   GRANULARITY:
+*   Every public symbol lives in its own .hpp file under this directory.
+* This umbrella adds no symbols of its own.
+*
+*   PORTABILITY:
+*   The C++20 <compare> header is gated on the operator<=> language
+* feature when used with std's three-way-comparison machinery; the
+* re_std::compare ordering category classes themselves are usable on
+* C++11+ as plain classes (with all comparison-vs-literal-0
+* operators). The header expands to nothing on C++98/03.
+*
+* HOW TO USE
+* ----------
+*   Include this header for the whole of re_std's <compare>, or one of the
+* headers it includes for a part.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it. The language level config.hpp finds
+* chooses what it declares.
+*
+*
+* requires:  C++11 <--> C++26
+* path:      /include/re_std/cpp/compare/compare
+* link(s):   TBA
+* SPDX-License-Identifier: MIT
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
+*                                                            revised: 2026.11.05
+*******************************************************************************/
+
+#ifndef RE_STD_COMPARE
+#define RE_STD_COMPARE 1
+
+// re_std
+#include "../../config.hpp"  // RE_STD_* configuration
+
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+
+// Ordering category classes (Phase C1)
+#include "./partial_ordering.hpp"
+#include "./weak_ordering.hpp"
+#include "./strong_ordering.hpp"
+
+// Helpers (Phase C2)
+#include "./common_comparison_category.hpp"
+#include "./compare_three_way_result.hpp"
+
+// Concepts/traits (Phase C3)
+#include "./three_way_comparable.hpp"
+#include "./three_way_comparable_with.hpp"
+
+// function objects and niebloids, which C++20 alone has
+#include "compare_three_way.hpp"
+#include "./strong_order.hpp"
+#include "./weak_order.hpp"
+#include "./partial_order.hpp"
+
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
+
+
+#endif  // RE_STD_COMPARE

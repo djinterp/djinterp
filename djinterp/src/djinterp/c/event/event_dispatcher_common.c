@@ -28,7 +28,7 @@
 #include <stdlib.h>   // malloc, free
 #include <string.h>   // memcpy, memset
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, SIZE_MAX
 
 #if (D_INTERNAL_EVENT_QUEUE == 1)
 

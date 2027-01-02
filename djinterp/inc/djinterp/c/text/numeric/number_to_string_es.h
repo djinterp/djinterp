@@ -56,7 +56,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../config/c/text/numeric/cfg_number_to_string.h"  // D_CFG_NTS_ES_FLAGS
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int64_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h

@@ -20,7 +20,7 @@
 // djinterp
 #include "../../../../../inc/djinterp/config/c/text/numeric/cfg_number_to_string.h"  // D_CFG_NTS_IT_FLAGS
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t
 
 
 // dj_nts_it_word

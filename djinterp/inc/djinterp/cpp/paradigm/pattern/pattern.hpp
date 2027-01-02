@@ -104,7 +104,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"           // framework root
 #include "../../meta/type_utility.hpp"  // void_t
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int32_t
 
 
 NS_DJINTERP

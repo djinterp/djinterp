@@ -37,13 +37,15 @@
 include_guard(GLOBAL)
 
 include("${CMAKE_CURRENT_LIST_DIR}/ProjectRoots.cmake")
+include("${DJINTERP_ROOT}/build/cmake/djinterp/re_std.cmake")
 
 if(NOT TARGET djinterp::headers)
     add_library(bitwisedom_djinterp_headers INTERFACE)
     add_library(djinterp::headers ALIAS bitwisedom_djinterp_headers)
 
     target_include_directories(bitwisedom_djinterp_headers SYSTEM INTERFACE
-        "${DJINTERP_ROOT}/inc")
+        "${DJINTERP_ROOT}/inc"
+        "${DJINTERP_RE_STD_INCLUDE}")
 endif()
 
 

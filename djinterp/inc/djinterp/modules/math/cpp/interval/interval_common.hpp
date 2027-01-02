@@ -97,19 +97,19 @@ TABLE OF CONTENTS
 // the C core: dj_interval_imax,
 #include "../../c/interval/interval_float.h"
 #if defined(__cplusplus)
-    #include "../../../../../re_std/cpp/cfloat/cfloat.hpp"
+    #include <re_std/cpp/cfloat/cfloat.hpp>
 #endif
                                           // _umax, _f, _d, _ld
 // re_std
 // the generic
-#include "../../../../../re_std/cpp/type_traits/is_floating_point.hpp"
+#include <re_std/cpp/type_traits/is_floating_point.hpp>
                                                               // path's text
 // is_integral
-#include "../../../../../re_std/cpp/type_traits/is_integral.hpp"
+#include <re_std/cpp/type_traits/is_integral.hpp>
 // is_same
-#include "../../../../../re_std/cpp/type_traits/is_same.hpp"
+#include <re_std/cpp/type_traits/is_same.hpp>
 // is_signed
-#include "../../../../../re_std/cpp/type_traits/is_signed.hpp"
+#include <re_std/cpp/type_traits/is_signed.hpp>
 
 NS_DJINTERP
 NS_MATH

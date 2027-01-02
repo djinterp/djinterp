@@ -26,8 +26,8 @@
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // dj_tls_context,
                                                                    // engines
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t,
-                                                             // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint16_t,
+                                       // uint32_t
 
 
 D_EXTERN_C_BEGIN

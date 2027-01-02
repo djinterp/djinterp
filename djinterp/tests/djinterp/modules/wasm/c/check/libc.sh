@@ -49,7 +49,7 @@
 # path:      /tests/djinterp/modules/wasm/c/check/libc.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-#                                                            revised: 2026.12.25
+#                                                            revised: 2026.12.28
 #*******************************************************************************
 set -u
 
@@ -59,6 +59,11 @@ kit=$tree/build/wasm
 native_cc=${CC_NATIVE:-cc}
 cc=${CC:-clang}
 ld=${LD:-wasm-ld}
+
+# re_std's headers, which djinterp's include: the checkout RE_STD_ROOT names,
+# or the pinned copy
+# shellcheck source=/dev/null
+source "$tree/scripts/ci/re_std_env.sh"
 
 for tool in "$native_cc" "$cc" "$ld" node; do
     if ! command -v "$tool" > /dev/null; then

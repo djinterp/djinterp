@@ -114,8 +114,8 @@
                                                   // DDatabaseType
 #include "./cassandra_codes.hpp"                  // its enums' values
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
-                                                          // uint32_t, uint8_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint16_t,
+                                           // uint32_t, uint8_t
 
 
 NS_DJINTERP

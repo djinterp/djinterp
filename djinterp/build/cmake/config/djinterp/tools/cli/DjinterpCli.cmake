@@ -4,9 +4,8 @@
 # djinterp's command-line kit, for a program built with it.
 #   Include it from a project that has C enabled. It defines, once:
 #
-#     djinterp::arg_parser   the argument parser: its C sources as C99, the
-#                            sinks it writes through, and re_std's one C
-#                            source
+#     djinterp::arg_parser   the argument parser: its C sources as C99, and
+#                            the sinks it writes through
 #     djinterp::cli          the kit: its C sources and the option core as
 #                            C99; it links djinterp::arg_parser, the two
 #                            below and the dynamic loader
@@ -17,12 +16,13 @@
 #                            may link alone
 #
 # all static by default, position-independent so that a module can link
-# them, with `inc/` on their consumers' include path as a system directory
-# - a dependency's headers are not judged by its consumers' warnings - and,
-# under cl, /Zc:preprocessor for them and for every unit that includes the
-# kit's headers: djinterp's variadic macros need a conforming preprocessor,
-# which Visual Studio 2022, the version djinterp requires, has (ruling cli
-# b). What a module holds is a build option, DJINTERP_CLI_LINKAGE (ruling
+# them, with `inc/` and re_std's headers on their consumers' include path as
+# system directories - a dependency's headers are not judged by its
+# consumers' warnings - and, under cl, /Zc:preprocessor for them and for
+# every unit that includes the kit's headers: djinterp's variadic macros
+# need a conforming preprocessor, which Visual Studio 2022, the version
+# djinterp requires, has (ruling cli b).
+#   What a module holds is a build option, DJINTERP_CLI_LINKAGE (ruling
 # cli-taken 13): SELF_CONTAINED, the default, links the libraries into the
 # program and, a copy of its own, into each module, the two meeting only at
 # the plugin interface; SHARED_CORE makes the two one shared library, the
@@ -128,6 +128,7 @@ endif()
 # forms' lists, and djinterp_cli_support, which a test build that compiles
 # them its own way includes alone
 include("${CMAKE_CURRENT_LIST_DIR}/DjinterpCliSources.cmake")
+include("${DJINTERP_ROOT}/build/cmake/djinterp/re_std.cmake")
 
 # the script a test of a run runs, kept as a global property: a project may
 # include this file in one directory and make its tests in another, where a
@@ -155,7 +156,8 @@ function(djinterp_cli_c_target _target)
         FOLDER                    "djinterp")
 
     # a dependency's headers, to a consumer: not judged by its warnings
-    target_include_directories(${_target} SYSTEM PUBLIC "${DJINTERP_ROOT}/inc")
+    target_include_directories(${_target} SYSTEM PUBLIC
+        "${DJINTERP_ROOT}/inc" "${DJINTERP_RE_STD_INCLUDE}")
 
     # cl's own, not clang-cl's, whose preprocessor conforms already
     target_compile_options(${_target} PUBLIC

@@ -18,7 +18,7 @@
 #include "../../../../../inc/djinterp/c/event/event_common.h"  // D_VERDICT_PASS
 #include "../../../../../inc/djinterp/c/event/event_handler_common.h"  // dj_event_step
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t
 
 
 /*

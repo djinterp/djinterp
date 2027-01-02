@@ -33,7 +33,7 @@
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // buffers, statuses, modes
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options, their settings
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the parser, its hook
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 #include "../../tests_section.h"  // dj_tests_section
 #include "./arg_tests_support.h"  // runs, case tables, escaping
 

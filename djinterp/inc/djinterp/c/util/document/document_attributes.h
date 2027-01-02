@@ -72,7 +72,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.h"         // framework root
 #include "../../text/text_align.h"  // dj_text_align
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 D_EXTERN_C_BEGIN

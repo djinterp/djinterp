@@ -25,7 +25,7 @@
 #include "../../../../../inc/djinterp/c/dversion.h"  // D_VERSION_STRING
 #include "./dynload_internal.h"                      // files, libraries
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 // D_INTERNAL_DYNLOAD_EMPTY, D_INTERNAL_DYNLOAD_LOADED

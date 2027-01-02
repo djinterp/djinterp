@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/modules/net/cpp/server_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -66,7 +66,8 @@ D_NAMESPACE(http)
 // DServerOptions
 //   struct: tunables for the HTTP server. Defaults: keep-alive on, a 64 KiB
 // header cap, a 32 MiB body cap, up to 100 requests per kept-alive connection,
-// at most 64 connections served at once, and an identifying Server header.
+// at most 64 connections served at once, and an identifying Server header. The
+// header cap is a request's whole head's, its request line with it.
 struct DServerOptions
 {
     /**

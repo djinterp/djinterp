@@ -50,8 +50,8 @@
 #include "../c/analysis.h"              // the C analysis this layer faces
 #include "./grammar.hpp"                // parsegen::grammar, NS_PARSEGEN
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
-                                                       // uint32_t, uint8_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int32_t,
+                                           // uint32_t, uint8_t
 
 
 NS_DJINTERP

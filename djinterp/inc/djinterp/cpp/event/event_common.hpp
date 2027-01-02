@@ -129,7 +129,7 @@ TABLE OF CONTENTS
 #include "../../config/c/event/cfg_event_common.h"  // the names' knobs
 #include "../meta/type_utility.hpp"                 // clean_t
 // re_std
-#include "../../../re_std/cpp/utility/make_integer_sequence.hpp"  // sequences
+#include <re_std/cpp/utility/make_integer_sequence.hpp>  // sequences
 
 
 NS_DJINTERP

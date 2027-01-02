@@ -40,7 +40,7 @@
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the parser
 #include "../../tests_section.h"  // dj_tests_section
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t
+#include <re_std/c/cstdint/dstdint.h>  // intmax_t
 
 
 //==============================================================================

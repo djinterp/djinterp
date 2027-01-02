@@ -66,7 +66,7 @@ TABLE OF CONTENTS
 #include "./parse.h"                   // dj_parse_expr_source
 #include "./signature.h"               // dj_parse_expr_signature
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 #if (D_INTERNAL_PARSE_EXPR_SCAN == 1)
 

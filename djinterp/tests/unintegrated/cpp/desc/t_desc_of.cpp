@@ -29,7 +29,7 @@
 #include "../../../../inc/djinterp/cpp/desc/of/filesys_desc.hpp"  // a face
 #include "../../../../inc/djinterp/cpp/desc/of/test_desc.hpp"     // a face
 // re_std
-#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // uint32_t
 
 
 unsigned long g_checks   = 0;

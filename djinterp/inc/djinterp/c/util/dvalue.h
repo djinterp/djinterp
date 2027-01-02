@@ -88,7 +88,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../djinterp.h"  // framework root
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // int64_t, uint8_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, uint8_t
 
 #if !defined(D_EXTERN_C_BEGIN)
     #error "dvalue.h needs D_EXTERN_C_BEGIN; \

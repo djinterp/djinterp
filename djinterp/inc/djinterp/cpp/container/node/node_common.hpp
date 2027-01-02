@@ -112,7 +112,7 @@ TABLE OF CONTENTS
 #include "../../meta/type_traits.hpp"      // void_t, through type_utility.hpp
 #include "../traits/container_traits.hpp"  // has_data_method
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint8_t
 
 
 // node_common requires C++11 or higher for decltype, SFINAE, and variadic

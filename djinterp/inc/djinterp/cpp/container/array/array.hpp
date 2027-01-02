@@ -92,7 +92,7 @@ TABLE OF CONTENTS
 #include "./array_traits.hpp"                  // DArrayLifetime, traits
 #include "./array_iterator.hpp"                // the array's iterators
 // re_std
-#include "../../../../re_std/cpp/span/dynamic_extent.hpp"  // dynamic_extent
+#include <re_std/cpp/span/dynamic_extent.hpp>  // dynamic_extent
 
 
 // D_INTERNAL_ARRAY_CONSTEXPR

@@ -100,7 +100,7 @@ TABLE OF CONTENTS
 #include "../linear_algebra/vector.hpp"           // linalg::vector
 // re_std
 // integral_constant
-#include "../../../../../re_std/cpp/type_traits/integral_constant.hpp"
+#include <re_std/cpp/type_traits/integral_constant.hpp>
 // std, from C++11 (the level is known only once the root is in)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     #include <array>                              // std::array

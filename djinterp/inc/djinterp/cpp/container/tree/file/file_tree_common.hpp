@@ -188,9 +188,9 @@ TABLE OF CONTENTS
 // config
 #include "../../../../config/cpp/container/tree/file/cfg_filesys.h"  // D_FILESYS_ENABLE_*
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t,
-                                                          // uint16_t, uint32_t,
-                                                          // uint64_t, uintptr_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint8_t,
+                                           // uint16_t, uint32_t,
+                                           // uint64_t, uintptr_t
 //   function_traits.hpp is where is_invocable_with, the one probe this header
 // uses, is defined. (functional_common.hpp and predicate.hpp once declared
 // two incompatible is_predicate templates and could not share a unit; since

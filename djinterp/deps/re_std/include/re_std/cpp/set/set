@@ -1,0 +1,49 @@
+/*******************************************************************************
+* re_std [set]                                                               set
+*
+* The umbrella of re_std's <set>:
+*   set<Key, Compare, Allocator>, keys in an order, each of them once, and
+* multiset, each as often as one likes; their comparisons, swap and erase_if.
+* All of it is there from C++98, but for what needs a later language: moves,
+* lists in braces, ranges and node handles. As std's does, it brings begin, end,
+* size and the rest of their family, from C++11.
+*
+* HOW TO USE
+* ----------
+*   Include this header for the whole module; each facility has a header of its
+* own.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
+*
+* requires:  C++98 <--> C++26
+* path:      /include/re_std/cpp/set/set
+* link(s):   TBA
+* SPDX-License-Identifier: MIT
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
+*                                                            revised: 2026.12.26
+*******************************************************************************/
+
+#ifndef RE_STD_SET
+#define RE_STD_SET 1
+
+// re_std
+#include "./multiset.hpp"                // multiset
+#include "./multiset_compare.hpp"        // == and <=>, or the six
+#include "./multiset_erase.hpp"          // erase_if
+#include "./multiset_swap.hpp"           // swap
+#include "./set.hpp"                     // set
+#include "./set_compare.hpp"             // == and <=>, or the six
+#include "./set_erase.hpp"               // erase_if
+#include "./set_pmr.hpp"                 // pmr::set, pmr::multiset
+#include "./set_swap.hpp"                // swap
+#include "../iterator/range_access.hpp"  // begin, end, size ...
+
+
+#endif  // RE_STD_SET

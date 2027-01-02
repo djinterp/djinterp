@@ -827,8 +827,9 @@ from inside a header.</td>
 <td>16, 32, 64</td>
 <td>The pointer's width, where the compiler does not say.
 <code>D_ENV_ARCH_POINTER_BITS</code> (<code>env/env_arch.h</code>) is
-djinterp's; <code>dstdint.c</code> holds both to
-<code>sizeof(void*)</code>.</td>
+djinterp's. <code>dstdint.c</code> holds the first to
+<code>sizeof(void*)</code>, and <code>env_arch.c</code> the
+second.</td>
 </tr>
 </tbody>
 </table>

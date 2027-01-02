@@ -143,9 +143,9 @@ TABLE OF CONTENTS
     #include <memory>  // std::unique_ptr, for attach
 #endif  // D_MOVE_ENABLED
 // re_std
-#include "../../../../../re_std/cpp/expected/expected.hpp"  // re_std::expected
-#include "../../../../../re_std/cpp/functional/function.hpp"  // re_std::function
-#include "../../../../../re_std/cpp/string_view/string_view_typedefs.hpp"  // string_view
+#include <re_std/cpp/expected/expected.hpp>  // re_std::expected
+#include <re_std/cpp/functional/function.hpp>  // re_std::function
+#include <re_std/cpp/string_view/string_view_typedefs.hpp>  // string_view
 
 // 64-bit floor: this header needs a 64-bit integer type, and compiles to
 // nothing where the build has none - ISO strict C++98 wherever int64_t is

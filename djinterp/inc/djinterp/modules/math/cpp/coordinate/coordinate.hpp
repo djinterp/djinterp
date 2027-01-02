@@ -96,9 +96,9 @@ TABLE OF CONTENTS
 #include "./spherical.hpp"                        // spherical
 // re_std
 // integral_constant
-#include "../../../../../re_std/cpp/type_traits/integral_constant.hpp"
+#include <re_std/cpp/type_traits/integral_constant.hpp>
 // is_same
-#include "../../../../../re_std/cpp/type_traits/is_same.hpp"
+#include <re_std/cpp/type_traits/is_same.hpp>
 
 NS_DJINTERP
 NS_MATH

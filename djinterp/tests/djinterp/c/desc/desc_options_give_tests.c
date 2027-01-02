@@ -26,7 +26,7 @@
 #include "../../../../inc/djinterp/c/desc/desc_session.h"  // the session
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

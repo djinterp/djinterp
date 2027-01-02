@@ -60,8 +60,8 @@ TABLE OF CONTENTS
 #include "../../c/expr/term.h"           // the C term
 #include "../../c/expr/fold.h"           // the digest
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t,
-                                                          // uint16_t, uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint8_t,
+                                           // uint16_t, uint32_t
 // std
 #include <cstddef>  // std::size_t
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER

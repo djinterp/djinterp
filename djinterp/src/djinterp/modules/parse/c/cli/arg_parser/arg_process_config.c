@@ -30,8 +30,8 @@
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // dj_arg_parser
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_type.h"  // d_arg_flag_value_intmax
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
-                                                                // intmax_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t,
+                                       // intmax_t
 
 
 //==============================================================================

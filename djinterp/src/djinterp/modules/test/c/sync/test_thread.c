@@ -33,7 +33,7 @@
 #include "../../../../../../inc/djinterp/c/sync/dmutex.h"           // d_thread_create
 #include "../../../../../../inc/djinterp/c/util/timer/timer.h"      // d_clock_ns
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t, SIZE_MAX
 
 
 // dj_test_thread_shared

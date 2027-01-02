@@ -27,7 +27,7 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 #include "../../../../../inc/djinterp/tools/cli/c/cli_settings.h"   // a frame
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

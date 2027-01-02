@@ -9,6 +9,7 @@
 * solid from two surfaces.
 *
 *   Build (from the repo root), at any level from C++98:
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     c++ -std=c++98 -Wall -Wextra -Werror -pedantic-errors -Iinc              \
 *         tests/djinterp/modules/math/cpp/geometry/t_solid_face.cpp            \
 *         -o t_solid -lm

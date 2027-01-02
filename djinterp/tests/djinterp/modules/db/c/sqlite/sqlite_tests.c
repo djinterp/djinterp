@@ -23,6 +23,7 @@
 * with DTest's C face (src/djinterp/modules/test/c/test_suite.c), db_*.c and the
 * layer's sources, and -Iinc -Itests/djinterp/modules/db/c/sqlite, against an
 * SQLite amalgamation or a system library.
+* re_std's include folder is on CPATH, as scripts/ci/re_std_env.sh puts it.
 *
 *
 * requires:  C17
@@ -49,7 +50,7 @@
 // sqlite
 #include <sqlite3.h>  // SQLITE_* result codes, sqlite3_exec for setup
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, int64_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, int64_t
 
 
 //==============================================================================

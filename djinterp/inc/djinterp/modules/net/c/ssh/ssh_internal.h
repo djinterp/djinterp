@@ -58,7 +58,7 @@ TABLE OF CONTENTS
 #include "./ssh_known_hosts.h"       // dj_ssh_host_match
 #include "./ssh_session.h"           // dj_ssh_session
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint64_t
 
 
 D_EXTERN_C_BEGIN

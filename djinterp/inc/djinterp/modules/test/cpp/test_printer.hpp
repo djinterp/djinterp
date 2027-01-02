@@ -139,7 +139,7 @@ TABLE OF CONTENTS
 #include "./test_common.hpp"                     // DTestStatus
 #include "../../../c/util/ostream/ostream.h"     // dj_ostream
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int64_t
 
 
 NS_DJINTERP

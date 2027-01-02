@@ -73,7 +73,7 @@ TABLE OF CONTENTS
 #include "./arg_common.h"               // config knobs
 #include "./arg_validator.h"            // dj_arg_validator
 // re_std
-#include "../../../../../../re_std/c/cstdint/dstdint.h"  // uint64_t, UINT64_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t, UINT64_MAX
 
 #if (D_INTERNAL_ARG_PARSER_PATH_VALIDATORS == 1)
 

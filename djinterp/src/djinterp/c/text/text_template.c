@@ -12,17 +12,20 @@
 * path:      /src/djinterp/c/text/text_template.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/text_template.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
 #include <stdlib.h>  // malloc
+#include <string.h>  // strlen
 // djinterp
-#include "../../../../inc/djinterp/c/dckdint.h"         // d_ckd_mul: sizes
+#include "../../../../inc/djinterp/c/dckdint.h"         // d_ckd_mul, d_ckd_add: sizes
 #include "../../../../inc/djinterp/c/text/str_interp.h"  // dj_str_interp_context
 #include "../../../../inc/djinterp/c/memory/dmemory.h"  // d_memset
 #include "../../../../inc/djinterp/c/string_fn.h"       // d_strdup
+// re_std
+#include <re_std/c/cstdint/dstdint.h>  // SIZE_MAX
 
 
 // the markers' knobs, D_CFG_TEXT_TEMPLATE_PREFIX and _SUFFIX: each a string
@@ -250,8 +253,7 @@ d_text_template_new(void)
         return NULL;
     }
 
-    tmpl->marker.prefix_length = d_strnlen(D_TEXT_TEMPLATE_DEFAULT_PREFIX,
-                                           64);
+    tmpl->marker.prefix_length = strlen(D_TEXT_TEMPLATE_DEFAULT_PREFIX);
 
     tmpl->marker.suffix = d_strdup(D_TEXT_TEMPLATE_DEFAULT_SUFFIX);
     if (!tmpl->marker.suffix)
@@ -263,8 +265,7 @@ d_text_template_new(void)
         return NULL;
     }
 
-    tmpl->marker.suffix_length = d_strnlen(D_TEXT_TEMPLATE_DEFAULT_SUFFIX,
-                                           64);
+    tmpl->marker.suffix_length = strlen(D_TEXT_TEMPLATE_DEFAULT_SUFFIX);
 
     return tmpl;
 }
@@ -477,10 +478,8 @@ d_text_template_set_markers(
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
     }
 
-    size_t prefix_len = d_strnlen(_prefix,
-                                  256);
-    size_t suffix_len = d_strnlen(_suffix,
-                                  256);
+    size_t prefix_len = strlen(_prefix);
+    size_t suffix_len = strlen(_suffix);
 
     // validate lengths (empty markers are invalid)
     if ( (prefix_len == 0) ||
@@ -689,8 +688,7 @@ d_internal_template_ensure_capacity(
 d_internal_template_find_binding
   A linear search in binding order, each key compared by its length and its
 bytes with d_strequals. The caller measures the key: by the length it was given
-for d_text_template_bind_string_n, and with d_strnlen, at most 4096 bytes, for a
-key that is a C string.
+for d_text_template_bind_string_n, and with strlen for a key that is a C string.
 */
 static
 int
@@ -722,7 +720,7 @@ d_internal_template_find_binding(
 
 /*
 d_text_template_bind_string
-  d_text_template_bind_string_n over the key's and value's bounded lengths.
+  d_text_template_bind_string_n over the key's and the value's lengths.
 */
 enum dj_text_template_error
 d_text_template_bind_string(
@@ -739,10 +737,8 @@ d_text_template_bind_string(
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
     }
 
-    size_t key_len   = d_strnlen(_key,
-                                 4096);
-    size_t value_len = d_strnlen(_value,
-                                 1048576);
+    size_t key_len   = strlen(_key);
+    size_t value_len = strlen(_value);
 
     return d_text_template_bind_string_n(_template,
                                          _key,
@@ -860,8 +856,7 @@ d_text_template_bind_template(
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
     }
 
-    size_t key_len = d_strnlen(_key,
-                               4096);
+    size_t key_len = strlen(_key);
 
     // a key already bound keeps its slot and its key; only the value changes
     int existing = d_internal_template_find_binding(_template,
@@ -928,8 +923,7 @@ d_text_template_bind_function(
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
     }
 
-    size_t key_len = d_strnlen(_key,
-                               4096);
+    size_t key_len = strlen(_key);
 
     // a key already bound keeps its slot and its key; only the value changes
     int existing = d_internal_template_find_binding(_template,
@@ -1095,8 +1089,7 @@ d_text_template_bind_list(
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
     }
 
-    size_t key_len = d_strnlen(_key,
-                               4096);
+    size_t key_len = strlen(_key);
 
     // the options are copied first, so a failure leaves the template as it was
     struct dj_text_template_list_options options;  // filled before it is read
@@ -1182,8 +1175,7 @@ d_text_template_unbind(
     }
 
     // find the binding
-    size_t key_len = d_strnlen(_key,
-                               4096);
+    size_t key_len = strlen(_key);
     int    index   = d_internal_template_find_binding(_template,
                                                       _key,
                                                       key_len);
@@ -1231,8 +1223,7 @@ d_text_template_update_string(
     }
 
     // find the binding
-    size_t key_len = d_strnlen(_key,
-                               4096);
+    size_t key_len = strlen(_key);
     int    index   = d_internal_template_find_binding(_template,
                                                       _key,
                                                       key_len);
@@ -1242,8 +1233,7 @@ d_text_template_update_string(
     }
 
     // duplicate new value
-    size_t value_len  = d_strnlen(_value,
-                                  1048576);
+    size_t value_len  = strlen(_value);
     char*  value_copy = d_strndup(_value,
                                   value_len);
     if (!value_copy)
@@ -1277,8 +1267,7 @@ d_text_template_has_binding(
         return false;
     }
 
-    size_t key_len = d_strnlen(_key,
-                               4096);
+    size_t key_len = strlen(_key);
 
     return d_internal_template_find_binding(_template,
                                             _key,
@@ -1490,21 +1479,77 @@ d_internal_template_resolve_function(
         return D_TEXT_TEMPLATE_ERROR_FUNCTION_FAILED;
     }
 
-    char*                       resolved;  // filled before it is read
-    enum dj_text_template_error err =
+    char*                       resolved = NULL;
+    enum dj_text_template_error err      =
         _binding->value.function.fn(_binding->value.function.context,
                                     &resolved);
 
-    if (err != D_TEXT_TEMPLATE_SUCCESS)
+    // a callback that gives no text has failed too
+    if ( (err != D_TEXT_TEMPLATE_SUCCESS) ||
+         (!resolved) )
     {
         return D_TEXT_TEMPLATE_ERROR_FUNCTION_FAILED;
     }
 
     *_result = resolved;
-    *_length = d_strnlen(resolved,
-                         1048576);
+    *_length = strlen(resolved);
 
     return D_TEXT_TEMPLATE_SUCCESS;
+}
+
+/**
+ * @brief Binds one of an item's automatic keys to a number.
+ *
+ * @param[in,out] _item      the list's item template.
+ * @param[in]     _key       the key.
+ * @param[in]     _number    the number.
+ * @param[in]     _width     its least width.
+ * @param[in]     _pad_char  what fills it up to that.
+ * @return D_TEXT_TEMPLATE_SUCCESS on success, or
+ *         D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED.
+ */
+static
+enum dj_text_template_error
+d_internal_template_list_bind_number(
+    struct dj_text_template* _item,
+    const char*              _key,
+    size_t                   _number,
+    size_t                   _width,
+    char                     _pad_char
+)
+{
+    char   room[32];  // filled before it is read
+    char*  text   = room;
+    size_t digits = d_internal_template_digit_count(_number);
+    size_t length = (digits > _width) ? digits : _width;
+
+    // any number fits, but a width asked for may be wider
+    if (length >= sizeof(room))
+    {
+        text = (length < SIZE_MAX) ? (char*)malloc(length + 1) : NULL;
+    }
+
+    if (!text)
+    {
+        return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
+    }
+
+    d_internal_template_format_padded(text,
+                                      length + 1,
+                                      _number,
+                                      _width,
+                                      _pad_char);
+
+    enum dj_text_template_error err = d_text_template_bind_string(_item,
+                                                                  _key,
+                                                                  text);
+
+    if (text != room)
+    {
+        free(text);
+    }
+
+    return err;
 }
 
 /**
@@ -1517,9 +1562,11 @@ d_internal_template_resolve_function(
  * @param[in]     _index    the item's index, from 0.
  * @param[in]     _count    the number of items.
  * @param[in]     _options  the list's options.
+ * @return D_TEXT_TEMPLATE_SUCCESS on success, or
+ *         D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED, some keys then not bound.
  */
 static
-void
+enum dj_text_template_error
 d_internal_template_list_bind_keys(
     struct dj_text_template*                    _item,
     size_t                                      _index,
@@ -1537,43 +1584,47 @@ d_internal_template_list_bind_keys(
                            : '0';
     size_t number    = (_options->number_from_zero) ? _index : (_index + 1);
 
-    char index_text[32];  // filled before it is read
     // the index and the count as they are; the number padded
-    d_internal_template_format_padded(index_text,
-                                      sizeof(index_text),
-                                      _index,
-                                      0,
-                                      '0');
-    char count_text[32];  // filled before it is read
-    d_internal_template_format_padded(count_text,
-                                      sizeof(count_text),
-                                      _count,
-                                      0,
-                                      '0');
-    char number_text[32];  // filled before it is read
-    d_internal_template_format_padded(number_text,
-                                      sizeof(number_text),
-                                      number,
-                                      pad_width,
-                                      pad_char);
+    enum dj_text_template_error err =
+        d_internal_template_list_bind_number(_item,
+                                             "_index",
+                                             _index,
+                                             0,
+                                             '0');
 
-    d_text_template_bind_string(_item,
-                                "_index",
-                                index_text);
-    d_text_template_bind_string(_item,
-                                "_number",
-                                number_text);
-    d_text_template_bind_string(_item,
-                                "_count",
-                                count_text);
-    d_text_template_bind_string(_item,
-                                "_is_first",
-                                (_index == 0) ? "1" : "0");
-    d_text_template_bind_string(_item,
-                                "_is_last",
-                                (_index == _count - 1) ? "1" : "0");
+    if (err == D_TEXT_TEMPLATE_SUCCESS)
+    {
+        err = d_internal_template_list_bind_number(_item,
+                                                   "_number",
+                                                   number,
+                                                   pad_width,
+                                                   pad_char);
+    }
 
-    return;
+    if (err == D_TEXT_TEMPLATE_SUCCESS)
+    {
+        err = d_internal_template_list_bind_number(_item,
+                                                   "_count",
+                                                   _count,
+                                                   0,
+                                                   '0');
+    }
+
+    if (err == D_TEXT_TEMPLATE_SUCCESS)
+    {
+        err = d_text_template_bind_string(_item,
+                                          "_is_first",
+                                          (_index == 0) ? "1" : "0");
+    }
+
+    if (err == D_TEXT_TEMPLATE_SUCCESS)
+    {
+        err = d_text_template_bind_string(_item,
+                                          "_is_last",
+                                          (_index == _count - 1) ? "1" : "0");
+    }
+
+    return err;
 }
 
 /**
@@ -1721,8 +1772,7 @@ d_internal_template_list_append(
     int         _last
 )
 {
-    size_t text_len = d_strnlen(_text,
-                                1048576);
+    size_t text_len = strlen(_text);
 
     // grow output buffer if needed
     while (*_used + text_len + _sep_len + 1 > *_capacity)
@@ -1777,8 +1827,7 @@ d_internal_template_resolve_list_empty(
     size_t*                                     _length
 )
 {
-    size_t text_len = (_options->empty_text) ? d_strnlen(_options->empty_text,
-                                                         4096)
+    size_t text_len = (_options->empty_text) ? strlen(_options->empty_text)
                                              : 0;
 
     if (text_len > 0)
@@ -1827,8 +1876,7 @@ d_internal_template_resolve_list(
                                                       _length);
     }
 
-    size_t sep_len  = (opts->separator) ? d_strnlen(opts->separator,
-                                                    4096) : 0;
+    size_t sep_len  = (opts->separator) ? strlen(opts->separator) : 0;
     size_t capacity = 256;
     char*  output   = malloc(capacity);
 
@@ -1845,10 +1893,16 @@ d_internal_template_resolve_list(
            (i < count) );
          i++)
     {
-        d_internal_template_list_bind_keys(item,
-                                           i,
-                                           count,
-                                           opts);
+        err = d_internal_template_list_bind_keys(item,
+                                                 i,
+                                                 count,
+                                                 opts);
+
+        // an item that lacks a key would be rendered without it
+        if (err != D_TEXT_TEMPLATE_SUCCESS)
+        {
+            break;
+        }
 
         // invoke the per-item callback
         if (!_binding->value.list.bind_fn(i,
@@ -2326,8 +2380,7 @@ d_text_template_wrap_keys(
     // initialize
     size_t pos       = 0;
     size_t out_pos   = 0;
-    size_t input_len = d_strnlen(_input,
-                                 1048576);
+    size_t input_len = strlen(_input);
 
     size_t best_len;  // filled before it is read
     // process input string
@@ -2412,11 +2465,21 @@ d_text_template_wrap_keys_alloc(
 
     // worst case: every character is part of a key, each key gets
     // prefix + suffix added; allocate conservatively
-    size_t input_len     = d_strnlen(_input,
-                                     1048576);
+    size_t input_len     = strlen(_input);
     size_t max_expansion = _template->marker.prefix_length
                          + _template->marker.suffix_length;
-    size_t buffer_size   = input_len + (input_len * max_expansion) + 1;
+    size_t buffer_size   = 0;
+
+    // a size that wraps cannot be allocated
+    if ( (d_ckd_mul(&buffer_size,
+                    input_len,
+                    max_expansion + 1)) ||
+         (d_ckd_add(&buffer_size,
+                    buffer_size,
+                    1)) )
+    {
+        return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
+    }
 
     char* buffer = malloc(buffer_size);
     if (!buffer)

@@ -499,6 +499,13 @@ same case: <code>timestamp</code> (RFC 3339),
 <code>severityNumber</code>, <code>body</code>, <code>attributes</code>,
 <code>droppedAttributesCount</code>, <code>scope</code>,
 <code>resource</code>.</p>
+<p>A record in text is one line, whatever a program logs in it: a control
+character in the body, a line break among them, is written as JSON
+escapes it, <code>\n</code> or <code>\u001b</code>, as in a fact's
+quotes, so that a name from outside starts no record of its own and
+commands no terminal (ruled 2026.12.29). Invalid UTF-8 never refuses it:
+a fact in quotes has U+FFFD for each invalid run, and one that needs
+none, as the body, goes as it is.</p>
 <p>A record's facts keep their keys in text and JSON lines. In OTLP, a
 record's own facts go under OpenTelemetry's names where the module's
 table gives them (decision 92): <code>sqlstate</code> as

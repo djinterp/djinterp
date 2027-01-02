@@ -98,8 +98,8 @@ TABLE OF CONTENTS
 #include "./feature.h"                 // dj_parsegen_features,
                                        // and the subsystem umbrella
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint16_t,
-                                                   // uint8_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint16_t,
+                                       // uint8_t
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h

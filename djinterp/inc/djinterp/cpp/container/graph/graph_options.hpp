@@ -59,7 +59,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"          // framework root
 #include "../../sync/lock_policy.hpp"  // DNullLockPolicy
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t
 // std
 #include <cstddef>  // std::size_t
 

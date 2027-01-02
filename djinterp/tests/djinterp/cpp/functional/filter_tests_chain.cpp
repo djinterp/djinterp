@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/filter_tests_chain.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <vector>  // std::vector
@@ -158,6 +158,7 @@ test_chain_op_factories_edges
   - take_first(0) and take_nth(0) and slice with step 0 all yield empty
   - take_first / skip_first with n past the size clamp (all / none)
   - range with start past end yields empty; range end past size clamps
+  - a slice with the greatest step keeps its first element alone
 */
 bool test_chain_op_factories_edges()
 {
@@ -189,6 +190,13 @@ bool test_chain_op_factories_edges()
     D_INTERNAL_FLT_CHECK(r_slice.count() == 2);
     D_INTERNAL_FLT_CHECK(r_slice.indices()[0] == 0);
     D_INTERNAL_FLT_CHECK(r_slice.indices()[1] == 2);
+
+    DFilterChain<int> farStep;
+    farStep.add(internal::make_slice_op<int>(
+        2, 4, static_cast<std::size_t>(-1)));
+    DFilterResult<int> r_far = farStep.apply(in);
+    D_INTERNAL_FLT_CHECK(r_far.count() == 1);
+    D_INTERNAL_FLT_CHECK(r_far.indices()[0] == 2);
 
     return true;
 }

@@ -17,7 +17,7 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/util/document/document_dialect.h"  // d_doc_render_to_string
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 // dj_internal_doc_tm_template

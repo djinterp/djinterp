@@ -81,7 +81,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"  // framework root
 #include "./xml.hpp"           // DXmlEncoding
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint8_t
 
 
 NS_DJINTERP

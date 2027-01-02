@@ -1,15 +1,17 @@
 # djinterp - .github/workflows/nightly.yml
 #
 #   Every night, over the whole tree: the full ladder, every rung with GCC
-# and Clang, held to its punch list; the style of every file, held to its
-# punch list; and a report of the lane names the tree still holds, which
-# fails nothing until that count is 0, and runs whatever the style found.
+# and Clang, held to its punch list, in six parts side by side; the style of
+# every file, held to its punch list; and a report of the lane names the tree
+# still holds, which fails nothing until that count is 0, and runs whatever
+# the style found.
 # And every test that needs no server four times more: built with the
 # address and undefined-behavior sanitizers; with the thread sanitizer, the
 # suites that start threads; with GCC's counters, for a table of what the
 # tests ran of each module (scripts/ci/coverage.py), kept with each file's
 # lines that nothing ran; and optimized, as a release builds them, with the
 # warnings that build gives listed.
+# And once more on macOS, built with Apple's Clang.
 # A run can also be started by hand.
 
 name: nightly
@@ -29,6 +31,11 @@ defaults:
 
 jobs:
   ladder:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    name: ladder (${{ matrix.part }} of 6)
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     steps:
@@ -37,6 +44,7 @@ jobs:
       - name: the full ladder
         run: >
           python3 -I scripts/ci/ladder.py
+          --shard ${{ matrix.part }}/6
           --known scripts/ci/ladder_known.txt
           --json "$RUNNER_TEMP/ladder.json"
 
@@ -44,7 +52,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ladder
+          name: ladder-${{ matrix.part }}
           path: ${{ runner.temp }}/ladder.json
 
   style:
@@ -190,6 +198,43 @@ jobs:
             cat "$RUNNER_TEMP/warnings.txt"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  #   macOS on arm64, with Apple's Clang and its C and C++ libraries: what
+  # Linux's headers hide shows here (ruled 2026.11.17). It is one script,
+  # which does the same on any Mac by hand.
+  #   It doesn't fail the run until it has passed once, as CI's Windows job.
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 350
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      #   curl and zlib come with the system
+      - name: the outside libraries
+        working-directory: .
+        run: brew install openssl@3 libssh2
+
+      #   the script's last screen is the run's summary too
+      - name: build and test
+        run: |
+          status=0
+          bash scripts/ci/run_local.sh "$RUNNER_TEMP/build" |
+            tee "$RUNNER_TEMP/screen.txt" || status=$?
+          {
+            echo '### macOS'
+            echo '```'
+            cat "$RUNNER_TEMP/screen.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      - name: keep its logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-logs
+          path: ${{ runner.temp }}/build/*.log
 
   coverage:
     runs-on: ubuntu-24.04

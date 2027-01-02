@@ -72,8 +72,8 @@ TABLE OF CONTENTS
 #include "./postgres.hpp"                // DPgConnection, D_POSTGRES_FULL,
                                          // D_POSTGRES_CONCURRENTLY
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
-                                                          // int64_t, uint8_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int32_t,
+                                           // int64_t, uint8_t
 
 
 NS_DJINTERP

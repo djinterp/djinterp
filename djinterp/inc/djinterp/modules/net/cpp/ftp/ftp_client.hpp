@@ -100,7 +100,7 @@ TABLE OF CONTENTS
 #include "../../c/net_common.h"          // D_INTERNAL_NET_HAS_INT64
 #include "../../config/c/cfg_net.h"      // D_INTERNAL_NET_REQUIRE_BACKENDS
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // uint16_t, uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // uint16_t, uint32_t
 
 
 // 64-bit floor: this header needs a 64-bit integer type, and compiles to

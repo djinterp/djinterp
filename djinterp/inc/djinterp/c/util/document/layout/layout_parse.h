@@ -92,7 +92,7 @@ TABLE OF CONTENTS
 #include "../../../../modules/parse/c/expr/scan.h"  // d_parse_expr_scan, D_INTERNAL_PARSE_EXPR_SCAN
 #include "./layout.h"           // dj_layout_node
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 D_EXTERN_C_BEGIN

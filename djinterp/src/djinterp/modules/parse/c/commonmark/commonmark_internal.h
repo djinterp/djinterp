@@ -30,8 +30,8 @@
 // djinterp
 #include "../../../../../../inc/djinterp/modules/parse/c/commonmark/commonmark.h"  // the reader
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
-                                                             // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, uint32_t,
+                                       // int32_t
 
 
 // forward declarations: an inline, which a block points to before its own

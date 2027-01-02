@@ -78,8 +78,8 @@ TABLE OF CONTENTS
 #include "../../../../c/djinterp.h"    // framework root
 #include "../../config/c/cfg_parse.h"  // D_INTERNAL_PARSE_EXPR_HEAP
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t,
-                                                      // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, uint16_t,
+                                       // uint32_t
 
 
 //==============================================================================

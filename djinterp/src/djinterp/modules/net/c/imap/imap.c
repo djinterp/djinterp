@@ -29,15 +29,15 @@
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_base64.h"  // d_net_base64_*
 #include "../../../../../../inc/djinterp/c/text/unicode/utf.h"  // the UTF-8 and UTF-16 codecs
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t,
-                                                             // int64_t,
-                                                             // uint16_t,
-                                                             // uint32_t,
-                                                             // uint64_t,
-                                                             // INT64_C,
-                                                             // UINT64_C,
-                                                             // UINT32_MAX,
-                                                             // UINT64_MAX
+#include <re_std/c/cstdint/dstdint.h>  // int32_t,
+                                       // int64_t,
+                                       // uint16_t,
+                                       // uint32_t,
+                                       // uint64_t,
+                                       // INT64_C,
+                                       // UINT64_C,
+                                       // UINT32_MAX,
+                                       // UINT64_MAX
 
 
 // imap.h restates env_imap.h's backend identifiers rather than include the

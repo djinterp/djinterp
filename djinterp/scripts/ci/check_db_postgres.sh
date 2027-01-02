@@ -78,12 +78,17 @@
 # path:      /scripts/ci/check_db_postgres.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.28
 #*******************************************************************************
 set -u
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root" || exit 2
+
+# re_std's headers, which djinterp's include: the checkout RE_STD_ROOT names,
+# or the pinned copy
+# shellcheck source=/dev/null
+source "$root/scripts/ci/re_std_env.sh"
 
 compilers="${CC_LIST:-gcc clang}"
 c_standards="${C_STD_LIST:-c99 c11 c17 c2x}"

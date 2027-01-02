@@ -30,7 +30,7 @@
 #include "../../../../../inc/djinterp/c/text/ostream_format.h"   // dj_ostream
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_primitives.h"  // dj_pdf_color
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, int64_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, int64_t
 
 
 /**

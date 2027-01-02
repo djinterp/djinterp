@@ -29,7 +29,7 @@
 // djinterp
 #include "../../../../inc/djinterp/c/desc/of/mem_desc.h"  // the describers
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t
 
 #if D_INTERNAL_DESC_OF_MEMORY
 

@@ -163,14 +163,14 @@ TABLE OF CONTENTS
 #include "../../../djinterp.hpp"        // framework root
 #include "../../container_options.hpp"  // the nine axes
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"            // re_std::uintptr_t
-#include "../../../../../re_std/cpp/type_traits/bool_constant.hpp"  // re_std::bool_constant
+#include <re_std/cpp/cstdint/cstdint.hpp>            // re_std::uintptr_t
+#include <re_std/cpp/type_traits/bool_constant.hpp>  // re_std::bool_constant
 // re_std::string_view - basic_string_view<char>, back-ported to C++98. This
 // used to be std::string_view, which is C++17, and the TEXT half of this
 // module was gated away below that. THE GATE IS GONE: re_std back-ports the
 // view, so text keys now work everywhere binary keys do, and nothing here has
 // a C++17 floor any more.
-#include "../../../../../re_std/cpp/string_view/string_view_typedefs.hpp"  // string_view
+#include <re_std/cpp/string_view/string_view_typedefs.hpp>  // string_view
 
 // D_RADIX_HAVE_TEXT_KEYS
 //   retained, and now always 1, so a downstream #if on it still compiles.

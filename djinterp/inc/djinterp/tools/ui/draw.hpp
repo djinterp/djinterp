@@ -77,7 +77,7 @@
 #include "../../modules/render/cpp/box.hpp"  // render3d::project_box,
                                              // box_edges, box_faces
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t
 // djinterp [ui]
 #include "./colormap.hpp"  // DColormap
 #include "./config.hpp"    // DConfig

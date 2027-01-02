@@ -66,7 +66,7 @@ TABLE OF CONTENTS
                                        // DIntervalIterator
 // re_std
 // re_std::int16_t ... uint64_t
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"
+#include <re_std/cpp/cstdint/cstdint.hpp>
 
 NS_DJINTERP
 NS_MATH

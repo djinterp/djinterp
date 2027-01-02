@@ -98,7 +98,7 @@ TABLE OF CONTENTS
 #include "../../../../c/dstring.h"   // dj_string
 #include "../test_common.h"          // dj_test_status, dj_test_int
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 D_EXTERN_C_BEGIN

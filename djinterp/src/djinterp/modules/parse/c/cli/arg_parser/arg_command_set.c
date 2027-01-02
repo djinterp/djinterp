@@ -26,7 +26,7 @@
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // dj_arg_option_defaults
 #include "./arg_internal.h"  // failures, lists, contexts, commands
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

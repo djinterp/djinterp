@@ -35,6 +35,7 @@
 *     linear algebra of a number not real, and jm and km NaNs in both parts
 *     (S275).
 *   Build (from the repo root), at any level from C++98:
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
 *         tests/djinterp/modules/math/cpp/expr/t_expr_complex_function_face.cpp\
 *         -o t_cf

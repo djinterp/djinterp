@@ -49,8 +49,8 @@
 #include "../../../../inc/djinterp/c/text/text_distance.h"    // d_text_distance
 #include "../../../../inc/djinterp/c/text/float_text.h"       // reals read and written in C's form
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t,
-                                                       // uintptr_t, INT64_MAX
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, uint64_t,
+                                       // uintptr_t, INT64_MAX
 // the runtime's environment, where the build makes the stock reader
 #if D_CFG_OPTION_ENV_GETENV_C
     #include "../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy

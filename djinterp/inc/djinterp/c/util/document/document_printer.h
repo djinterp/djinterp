@@ -85,7 +85,7 @@ TABLE OF CONTENTS
 #include "./document_writer.h"           // dj_doc_writer
 #include "./document_printer_options.h"  // the options
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 D_EXTERN_C_BEGIN

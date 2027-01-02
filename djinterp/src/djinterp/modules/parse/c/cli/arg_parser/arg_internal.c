@@ -31,10 +31,10 @@
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // statuses
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_type.h"  // dj_arg_type, flags
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // intN_t,
-                                                                // uintN_t,
-                                                                // intmax_t,
-                                                                // uintmax_t
+#include <re_std/c/cstdint/dstdint.h>  // intN_t,
+                                       // uintN_t,
+                                       // intmax_t,
+                                       // uintmax_t
 
 
 //==============================================================================

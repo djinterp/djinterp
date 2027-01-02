@@ -66,7 +66,7 @@ TABLE OF CONTENTS
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
 #endif  // DTEST_SPEC_MODE
 // re_std
-#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uint8_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // uint8_t
 
 NS_DJINTERP
 

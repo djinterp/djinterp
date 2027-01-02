@@ -110,7 +110,7 @@ TABLE OF CONTENTS
 #include "./reducer.h"            // bool, fn_kleisli, dj_reducer
 #include "./producer.h"           // bool, dj_producer, dj_producer_array_state
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
+#include <re_std/c/cstdint/dstdint.h>  // RE_STD_HAS_INT64: its floor
 
 
 D_EXTERN_C_BEGIN

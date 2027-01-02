@@ -1,0 +1,33 @@
+mandoc, and its licence
+
+The tables of roff's special characters and of the strings mdoc
+predefines are mandoc's, taken from its chars.c and predefs.in by
+scripts/gen_mdoc_tables.py. The header that holds them has mandoc's
+notice in its banner. It is here as well for a copy of djinterp that has
+the library and not its sources. mandoc is at https://mandoc.bsd.lv, and
+in OpenBSD's source tree.
+
+  src/djinterp/modules/parse/c/mdoc/mdoc_tables.h
+
+mandoc's manuals and test inputs, which are data of the reader's suite,
+have a notice of their own beside them:
+tests/djinterp/modules/parse/c/mdoc/data/mandoc.NOTICE.txt.
+
+------------------------------------------------------------------------
+
+Copyright (c) 2009, 2010, 2011 Kristaps Dzonsons <kristaps@bsd.lv>
+Copyright (c) 2011, 2014, 2015, 2017, 2018, 2020
+Ingo Schwarze <schwarze@openbsd.org>
+Copyright (c) 2011 Kristaps Dzonsons <kristaps@bsd.lv>
+
+Permission to use, copy, modify, and distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.

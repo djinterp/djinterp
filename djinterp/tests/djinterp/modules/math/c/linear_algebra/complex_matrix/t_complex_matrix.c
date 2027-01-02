@@ -42,6 +42,7 @@
 * has the run time's bits is left out; the harness says so.
 *
 *   Build (from the repo root), at any language level from C99:
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
 *        tests/djinterp/modules/math/c/linear_algebra/complex_matrix/t_complex_matrix.c -o t_cmat -lm
 *

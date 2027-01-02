@@ -33,7 +33,7 @@
 #include "../../../../inc/djinterp/c/util/ostream/ostream.h"          // stream
 #include "../../../../inc/djinterp/c/util/ostream/ostream_console.h"  // stderr
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, uint32_t
 
 #if RE_STD_HAS_INT64
 

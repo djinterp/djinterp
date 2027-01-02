@@ -67,8 +67,8 @@ TABLE OF CONTENTS
 #include "../db_common.h"            // D_DB_VENDOR_FLAGS
 #include "./mongodb_common.h"        // dj_mongodb, the layer's results
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: section 2.1's floor;
-                                                      // int64_t
+#include <re_std/c/cstdint/dstdint.h>  // INT64_MAX: section 2.1's floor;
+                                       // int64_t
 
 
 D_EXTERN_C_BEGIN

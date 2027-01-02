@@ -93,7 +93,7 @@ TABLE OF CONTENTS
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/container/graph/graph.h"  // dj_graph
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 D_EXTERN_C_BEGIN

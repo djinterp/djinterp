@@ -28,7 +28,7 @@
 // djinterp
 #include "../../../../inc/djinterp/cpp/desc/of/mem_desc.hpp"  // the face
 // re_std
-#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // uint32_t
 
 
 unsigned long g_checks   = 0;

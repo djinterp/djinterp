@@ -83,7 +83,7 @@ TABLE OF CONTENTS
 #include "../archive/archive_common.h"    // dj_format_id, dj_archive_options
 #include "../compress/compress_common.h"  // dj_codec_id, dj_compress_options
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 D_EXTERN_C_BEGIN

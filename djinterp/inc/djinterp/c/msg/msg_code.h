@@ -69,7 +69,7 @@ TABLE OF CONTENTS
 #include "../djinterp.h"                 // framework root
 #include "../../config/c/msg/cfg_msg.h"  // D_CFG_MSG_CLASSES_EXTRA
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint16_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint16_t, uint32_t
 
 
 D_EXTERN_C_BEGIN

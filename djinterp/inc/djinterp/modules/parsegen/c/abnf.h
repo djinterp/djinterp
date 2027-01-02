@@ -116,7 +116,7 @@ TABLE OF CONTENTS
 #include "./stage.h"              // the frontend's operations table
 #include "./abnf_options.h"       // dj_parsegen_abnf_options
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 // dj_arena

@@ -73,7 +73,7 @@ TABLE OF CONTENTS
 #include "../../sync/dmutex.h"  // dj_mutex_t
 #include "./counter.h"          // the counters, D_COUNTER_TYPES
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int8_t to uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // int8_t to uint64_t
 
 
 D_EXTERN_C_BEGIN

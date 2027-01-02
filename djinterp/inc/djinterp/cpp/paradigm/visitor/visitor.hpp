@@ -101,7 +101,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"           // framework root
 #include "../../meta/type_utility.hpp"  // void_t
 // re_std
-#include "../../../../re_std/cpp/utility/make_integer_sequence.hpp"  // re_std's index sequences
+#include <re_std/cpp/utility/make_integer_sequence.hpp>  // re_std's index sequences
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // std

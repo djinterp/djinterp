@@ -43,9 +43,9 @@
 #include "../db_internal.h"      // the rows builder
 #include "./mongodb_internal.h"  // mongoc.h, the floor, the plumbing
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t,
-                                                             // uint32_t,
-                                                             // UINT32_MAX
+#include <re_std/c/cstdint/dstdint.h>  // int64_t,
+                                       // uint32_t,
+                                       // UINT32_MAX
 
 
 //==============================================================================

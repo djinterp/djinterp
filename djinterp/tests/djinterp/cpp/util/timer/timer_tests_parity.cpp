@@ -36,7 +36,7 @@
 #include "timer_tests.hpp"  // the suite's declarations
 #include "../../../../../inc/djinterp/c/util/timer/timer.h"  // dj_timer_ns64
 // re_std
-#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // int64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // int64_t
 
 
 NS_DJINTERP

@@ -39,8 +39,8 @@
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_trim
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"  // d_net_line_chomp
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
-                                                             // SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t,
+                                       // SIZE_MAX
 
 #if (D_INTERNAL_CURL == 1)
     // libcurl

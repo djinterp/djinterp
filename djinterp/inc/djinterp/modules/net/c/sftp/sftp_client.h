@@ -95,7 +95,7 @@ TABLE OF CONTENTS
 #include "./sftp_common.h"           // dj_sftp_error, dj_sftp_attributes
 #include "../../config/c/cfg_net.h"  // D_INTERNAL_NET_REQUIRE_BACKENDS
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint64_t
 
 
 // 64-bit floor: this header needs a 64-bit integer type, and compiles to

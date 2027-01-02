@@ -116,7 +116,7 @@ TABLE OF CONTENTS
 #include "../../config/c/memory/cfg_arena.h"  // D_INTERNAL_ARENA_*
 #include "../../config/c/memory/cfg_mem_common.h"  // D_INTERNAL_MEM_*
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 D_EXTERN_C_BEGIN

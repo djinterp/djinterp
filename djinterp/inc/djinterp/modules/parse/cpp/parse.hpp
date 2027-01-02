@@ -96,7 +96,7 @@ TABLE OF CONTENTS
 #include "./substrate.hpp"                     // NS_PARSE
 #include "../../../cpp/functional/result.hpp"  // DOkTag, DConstructTag
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int32_t
 
 
 NS_DJINTERP

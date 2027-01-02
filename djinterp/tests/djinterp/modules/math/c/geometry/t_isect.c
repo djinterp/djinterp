@@ -11,6 +11,7 @@
 * to a triangle all miss.
 *
 *   Build (from the repo root), at any language level from C99:
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
 *        tests/djinterp/modules/math/c/geometry/t_isect.c -o t_isect -lm
 *

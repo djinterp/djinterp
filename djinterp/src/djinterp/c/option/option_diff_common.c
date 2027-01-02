@@ -26,8 +26,8 @@
 #include <stdbool.h>  // bool
 #include <stddef.h>   // NULL
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
-                                                       // uint64_t, UINT32_MAX
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint32_t,
+                                       // uint64_t, UINT32_MAX
 
 
 // dj_internal_option_diff_sink

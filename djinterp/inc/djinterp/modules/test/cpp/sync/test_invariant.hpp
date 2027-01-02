@@ -102,7 +102,7 @@ TABLE OF CONTENTS
 #include "../test_object.hpp"                // DBasicTest
 #include "./test_thread.hpp"                 // DTestThread
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint64_t
 
 
 NS_DJINTERP

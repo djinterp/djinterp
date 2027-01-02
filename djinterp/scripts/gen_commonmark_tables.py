@@ -154,7 +154,7 @@ def main():
     out.append('#define DJINTERP_C_PARSE_COMMONMARK_TABLES_H 1')
     out.append('')
     out.append('// re_std')
-    out.append('#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t')
+    out.append('#include <re_std/c/cstdint/dstdint.h>  // uint32_t')
     out.append('')
     out.append('')
     out.append('// dj_internal_cm_range')

@@ -41,7 +41,7 @@
 #include "../../../../../../inc/djinterp/modules/db/config/c/mongodb/cfg_mongodb_common.h"  // D_INTERNAL_MONGODB
 #include "./mongodb_internal.h"  // mongoc.h, the floor, the plumbing
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, int32_t
 
 #if (D_INTERNAL_MONGODB == 1)
 

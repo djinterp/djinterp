@@ -39,7 +39,6 @@ build/cmake/config/testing/djinterp/modules/test/cpp/test_traits/test_traits_tes
 build/cmake/config/testing/djinterp/modules/test/cpp/test_tree/test_tree_tests_runner.cpp	B	1
 build/cmake/config/testing/djinterp/modules/test/cpp/util/counter/test_counter/test_counter_tests_runner.cpp	B	1
 build/cmake/config/testing/djinterp/modules/test/cpp/util/timer/test_timer/test_timer_tests_runner.cpp	B	1
-build/cmake/config/testing/re_std/cpp/move_family_tests_runner.cpp	B	1
 inc/djinterp/c/util/macro/for_each1024.h	B	1
 inc/djinterp/c/util/macro/for_each1024.h	H	1
 inc/djinterp/c/util/macro/for_each128.h	B	1
@@ -405,15 +404,6 @@ tests/parse/test_lex_c.c	B	1
 tests/parse/test_lex_cpp.c	B	1
 tests/parse/test_lex_literal.c	B	1
 tests/parse/test_lex_unicode.c	B	1
-tests/re_std/cpp/move_family_tests_algorithm_move.cpp	B	1
-tests/re_std/cpp/move_family_tests_iter_move.cpp	B	1
-tests/re_std/cpp/move_family_tests_move_backward.cpp	B	1
-tests/re_std/cpp/move_family_tests_move_if_noexcept.cpp	B	1
-tests/re_std/cpp/move_family_tests_move_iterator.cpp	B	1
-tests/re_std/cpp/move_family_tests_traits.cpp	B	1
-tests/re_std/cpp/move_family_tests_uninitialized_move.cpp	B	1
-tests/re_std/cpp/move_family_tests_uninitialized_move_n.cpp	B	1
-tests/re_std/cpp/move_family_tests_utility_move.cpp	B	1
 tests/unintegrated/cpp/db/database_tests.hpp	B	1
 tests/unintegrated/cpp/db/database_tests_config.cpp	B	1
 tests/unintegrated/cpp/db/database_tests_connection.cpp	B	1

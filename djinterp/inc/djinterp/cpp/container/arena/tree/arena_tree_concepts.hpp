@@ -30,8 +30,8 @@
 * requires:  C++17 <--> C++26
 * path:      /inc/djinterp/cpp/container/arena/tree/arena_tree_concepts.hpp
 * link(s):   TBA
-* author(s): OpenAI ChatGPT                                  created: 2026.04.07
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*

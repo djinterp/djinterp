@@ -27,7 +27,7 @@
 #include "../../../../inc/djinterp/modules/parse/c/lex/lex_scan.h"      // lexer
 #include "../../../../inc/djinterp/tools/dawk/ext/check/dext_cpp.h"     // C++?
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

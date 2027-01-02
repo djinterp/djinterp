@@ -66,7 +66,7 @@ TABLE OF CONTENTS
 #include "./desc_language.h"                       // dj_desc_language
 #include "../../config/c/desc/cfg_desc_session.h"  // D_CFG_DESC_FRENCH
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // int64_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t
 
 #if D_CFG_DESC_FRENCH
 

@@ -48,8 +48,8 @@
 #include "../../../../inc/djinterp/c/util/dregex.h"      // d_regex_search
 #include "../../../../inc/djinterp/tools/dawk/dvalue.h"  // dj_awk_value
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uintptr_t,
-                                                       // UINTPTR_MAX, SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uintptr_t,
+                                       // UINTPTR_MAX, SIZE_MAX
 
 
 //==============================================================================

@@ -55,7 +55,7 @@ TABLE OF CONTENTS
 #include "../../../../../inc/djinterp/modules/net/c/net_common.h"  // dj_net_connection
 #include "../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // the TLS kernel
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint32_t
 
 
 D_EXTERN_C_BEGIN

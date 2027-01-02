@@ -78,7 +78,7 @@ TABLE OF CONTENTS
 #include "../../config/c/event/cfg_event_handler.h"  // the handlers' knobs
 #include "./event_common.h"                          // keys, payloads, verdicts
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h

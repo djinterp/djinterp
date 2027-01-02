@@ -62,7 +62,7 @@ TABLE OF CONTENTS
 #include "../../c/ftp/ftp_security.h"    // dj_ftp_security, dj_ftp_protection
 #include "../../c/ftp/ftp_transfer.h"    // D_FTP_TYPE_*
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // uint32_t
 
 
 namespace djinterp

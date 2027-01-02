@@ -33,7 +33,7 @@
 #include "../../../../../inc/djinterp/c/container/array/byte_array.h"  // D_BYTE_ARRAY (the suite's)
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"     // DTest's C face
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
+#include <re_std/c/cstdint/dstdint.h>  // fixed-width integers
 
 
 // D_TESTS_LE_BE

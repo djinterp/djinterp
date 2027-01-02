@@ -59,7 +59,7 @@ TABLE OF CONTENTS
 #include "./ftp_common.h"                    // dj_ftp_error, dj_ftp_buffer
 #include "./ftp_security.h"                  // dj_ftp_security
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint16_t
+#include <re_std/c/cstdint/dstdint.h>  // uint16_t
 
 
 // linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++

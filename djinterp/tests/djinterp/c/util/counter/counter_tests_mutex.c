@@ -22,7 +22,7 @@
 #include "../../../../../inc/djinterp/c/sync/dmutex.h"  // dj_thread_result_t
 #include "../../../../../inc/djinterp/c/util/counter/counter_mutex.h"  // d_counter_mutex_i64_add
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, UINT8_MAX
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, UINT8_MAX
 
 
 // D_INTERNAL_TESTS_UMAX

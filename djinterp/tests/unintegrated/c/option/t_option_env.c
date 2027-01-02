@@ -36,7 +36,7 @@
 #include "../../../../inc/djinterp/c/option/option_env.h"     // the environment
 #include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // the report's stream
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, INT64_MIN
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, INT64_MIN
 
 
 // D_TESTS_OPTION_ENV_CHECK

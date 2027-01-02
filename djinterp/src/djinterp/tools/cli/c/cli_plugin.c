@@ -43,7 +43,7 @@
 #include "../../../../../inc/djinterp/tools/cli/c/cli_settings.h"  // what the run set
 #include "./cli_internal.h"  // the system, copies, d_cli_internal_modules_said
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

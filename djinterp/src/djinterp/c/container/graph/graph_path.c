@@ -27,7 +27,7 @@
 #include "../../../../../inc/djinterp/c/container/graph/graph_traverse.h"  // ways
 #include "./graph_internal.h"  // the slots, the cursors
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, SIZE_MAX
 
 
 //==============================================================================

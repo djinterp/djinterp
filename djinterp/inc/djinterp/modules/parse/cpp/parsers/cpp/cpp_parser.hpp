@@ -59,7 +59,7 @@
 #include "../../parse_context.hpp"                       // DParseContext
 #include "./clang_util.hpp"  // cx_to_string and the libclang helpers
 // re_std
-#include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint8_t
 
 
 NS_DJINTERP

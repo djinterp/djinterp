@@ -24,7 +24,7 @@
 #include "../../../../../../inc/djinterp/modules/net/c/pop/pop.h"  // the kernel
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t, UINT32_MAX, UINT64_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint64_t, UINT32_MAX, UINT64_MAX
 
 
 /**

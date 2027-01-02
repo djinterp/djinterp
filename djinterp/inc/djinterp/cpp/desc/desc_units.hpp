@@ -75,7 +75,7 @@ TABLE OF CONTENTS
 #include "../djinterp.hpp"            // framework root
 #include "../../c/desc/desc_units.h"  // the engine
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // uint32_t, uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // uint32_t, uint64_t
 
 #if D_CFG_DESC_ENABLED
 

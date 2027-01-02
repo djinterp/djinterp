@@ -94,7 +94,7 @@ TABLE OF CONTENTS
 #include "./util/timer/test_timer.hpp"      // DTestTimer
 #include "./test_event.hpp"                 // the lifecycle tags
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int64_t
 
 
 NS_DJINTERP

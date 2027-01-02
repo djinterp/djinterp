@@ -61,7 +61,7 @@ TABLE OF CONTENTS
 #include "../../../../../inc/djinterp/c/string_fn.h"  // d_strcasecmp, d_strnlen
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint16_t, uint32_t
 
 
 //==============================================================================

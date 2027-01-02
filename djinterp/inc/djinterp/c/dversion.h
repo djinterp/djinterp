@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/c/dversion.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -82,7 +82,7 @@ TABLE OF CONTENTS
 // 1.1.3
 // D_VERSION_PATCH
 //   constant: the patch version: a release that only fixes.
-#define D_VERSION_PATCH        0
+#define D_VERSION_PATCH        1
 
 // 1.1.4
 // D_VERSION_PRERELEASE
@@ -102,7 +102,7 @@ TABLE OF CONTENTS
 // D_VERSION_STRING
 //   constant: the version as semantic versioning spells it: the three
 // numbers, and the label after a hyphen where there is one.
-#define D_VERSION_STRING       "0.9.0"
+#define D_VERSION_STRING       "0.9.1"
 
 // 1.2.2
 // D_VERSION_NUMBER

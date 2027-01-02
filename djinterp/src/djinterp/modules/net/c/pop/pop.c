@@ -25,8 +25,8 @@
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"  // d_net_line_*
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // connections
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, PRIu32,
-                                                             // PRIu64
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, PRIu32,
+                                       // PRIu64
 
 
 //==============================================================================

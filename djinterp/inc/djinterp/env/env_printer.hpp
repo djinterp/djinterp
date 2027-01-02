@@ -98,7 +98,7 @@ TABLE OF CONTENTS
 #include "../cpp/util/output/output_stream.hpp"      // DOutputStream
 #include "../cpp/util/output/output_stream_std.hpp"  // attach_std_*
 // re_std
-#include "../../re_std/cpp/cstdint/cstdint.hpp"  // int32_t, uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // int32_t, uint32_t
 
 #if RE_STD_HAS_INT64
 

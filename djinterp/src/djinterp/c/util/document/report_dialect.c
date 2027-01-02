@@ -20,7 +20,7 @@
 #include "../../../../../inc/djinterp/c/dstring.h"  // dj_string
 #include "../../../../../inc/djinterp/c/util/document/title_page.h"  // dj_doc_title_page
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 //==============================================================================

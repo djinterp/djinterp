@@ -29,8 +29,8 @@
 #include "../../../../inc/djinterp/c/text/numeric/number_to_string_en.h"  // nts_*
 #include "../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // decoding
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint8_t,
-                                                       // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, uint8_t,
+                                       // uint32_t
 
 
 //==============================================================================

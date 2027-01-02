@@ -52,7 +52,7 @@ TABLE OF CONTENTS
 #include "../../../../c/util/sink_common.h"  // dj_pack_text
 #include "./ftp_common.h"                    // dj_ftp_error
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 // linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++

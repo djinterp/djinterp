@@ -35,7 +35,7 @@
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_thread.h"      // dj_test_worker_fn
 #include "../../../../../../inc/djinterp/c/util/dhash.h"                     // d_hash_splitmix64_next
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t, SIZE_MAX
 
 
 // dj_test_stress_block

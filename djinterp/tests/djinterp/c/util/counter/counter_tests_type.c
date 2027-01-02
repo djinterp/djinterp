@@ -22,7 +22,7 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_REQUIRE
 #include "../../../../../inc/djinterp/c/util/counter/counter.h"     // d_internal_counter_bits
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // INT8_MIN
+#include <re_std/c/cstdint/dstdint.h>  // INT8_MIN
 
 
 // D_INTERNAL_TESTS_ONE

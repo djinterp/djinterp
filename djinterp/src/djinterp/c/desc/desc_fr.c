@@ -26,8 +26,8 @@
 #include "./desc_internal.h"  // the engine's parts
 #include "./desc_fr_data.h"   // its words' tables
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t,
-                                                       // INT64_MAX
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, uint64_t,
+                                       // INT64_MAX
 
 #if D_CFG_DESC_FRENCH
 

@@ -12,6 +12,10 @@ W=${3:-/tmp/desc-gen-wide}
 CXX=${4:-g++}
 R=$(cd "$R" && pwd)
 G=$(cd "$(dirname "$G")" && pwd)/$(basename "$G")
+# re_std's headers, which djinterp's include: the checkout RE_STD_ROOT names,
+# or the pinned copy
+RE_STD_ROOT=$(python3 -I "$R/scripts/ci/re_std_root.py") || exit 2
+export RE_STD_ROOT CPATH="$RE_STD_ROOT/include${CPATH:+:$CPATH}"
 rm -rf "$W" && mkdir -p "$W" && cd "$W" || exit 1
 CASE='dimension case     rank=7 : 1=nom 2=acc 3=gen 4=dat 5=abl 6=voc 7=loc'
 grep -qx "$CASE" "$R/res/desc/features.dims" ||

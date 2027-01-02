@@ -90,8 +90,8 @@ TABLE OF CONTENTS
 #include "./diagnostic.h"           // the channel a halted run reports through,
                                     // and dj_parse_span
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t,
-                                                   // uint8_t
+#include <re_std/c/cstdint/dstdint.h>  // uint16_t, uint32_t,
+                                       // uint8_t
 
 
 //==============================================================================

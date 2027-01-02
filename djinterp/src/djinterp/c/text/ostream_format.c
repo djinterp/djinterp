@@ -34,7 +34,7 @@
 #include "../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../inc/djinterp/c/text/float_text.h"    // d_float_text_point
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 // platform
 #if defined(_MSC_VER)
     #include <intrin.h>  // _InterlockedCompareExchangePointer

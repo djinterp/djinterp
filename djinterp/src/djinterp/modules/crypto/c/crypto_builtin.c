@@ -21,7 +21,7 @@
 #include "../../../../../inc/djinterp/modules/crypto/c/ed25519.h"  // Ed25519
 #include "../../../../../inc/djinterp/modules/crypto/c/sha2.h"     // SHA-2
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 /**

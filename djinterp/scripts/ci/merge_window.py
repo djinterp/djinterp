@@ -65,7 +65,7 @@
 # path:      /scripts/ci/merge_window.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.28
 #*******************************************************************************
 import argparse
 import os
@@ -545,7 +545,6 @@ def gates(written, head, messages=()):
             ('the C headers\' functions, defined',
              own('check_definitions.py') and
              own('check_definitions.py') + known('definitions_known.txt')),
-            ('re_std\'s umbrella headers', own('check_umbrellas.py')),
             ('every header in one program', own('check_one_program.py')),
             ('every header without exceptions',
              own('check_one_program.py') and

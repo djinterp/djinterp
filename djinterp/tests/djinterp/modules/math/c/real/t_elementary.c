@@ -54,6 +54,7 @@
 * C++98 on a 32-bit target, where dj_math_umax has 32 bits, builds it too.
 *
 *   Build (from the repo root), at any language level from C99:
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
 *        tests/djinterp/modules/math/c/real/t_elementary.c -o t_elementary -lm
 *
@@ -74,7 +75,7 @@
 // unit under test
 #include "../../../../../../inc/djinterp/modules/math/c/real/elementary.h"
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 // tests
 #include "../math_tests_random.h"  // d_tests_seed, d_tests_below ...
 

@@ -36,7 +36,7 @@
 #include "../../modules/parse/c/cli/arg_parser/arg_tests_files.h"  // scratch directories
 #include "./c/cli_tests_support.h"  // checks, the environment, files
 // re_std
-#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t
 
 
 namespace

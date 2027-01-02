@@ -77,7 +77,7 @@ TABLE OF CONTENTS
 #include "../../../../c/djinterp.h"        // framework root
 #include "../../../../c/sync/dmutex.h"     // dj_thread_t
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t
 
 
 D_EXTERN_C_BEGIN

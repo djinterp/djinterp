@@ -74,7 +74,7 @@ TABLE OF CONTENTS
 #include "./test_thread.h"              // dj_test_worker_fn
 #include "./test_concurrent_options.h"  // dj_test_concurrent_options
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t
 
 
 D_EXTERN_C_BEGIN

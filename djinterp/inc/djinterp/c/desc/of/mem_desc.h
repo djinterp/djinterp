@@ -78,7 +78,7 @@ TABLE OF CONTENTS
 #include "../../memory/arena.h"        // struct dj_arena
 #include "../../memory/pool.h"         // struct dj_pool
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, uint32_t
 
 
 D_EXTERN_C_BEGIN

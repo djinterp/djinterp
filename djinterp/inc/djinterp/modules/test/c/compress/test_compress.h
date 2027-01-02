@@ -103,7 +103,7 @@ TABLE OF CONTENTS
 #include "../../../../c/util/sink_common.h"               // the sinks
 #include "../../../../c/util/compress/compress_options.h"  // dj_compress_options
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 D_EXTERN_C_BEGIN

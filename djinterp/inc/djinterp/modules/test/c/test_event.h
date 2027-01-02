@@ -178,7 +178,7 @@ TABLE OF CONTENTS
 #include "../config/c/cfg_test_event.h"  // D_CFG_TEST_EVENT_*
 #include "./test_common.h"               // dj_test_status, is_valid
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, RE_STD_HAS_INT64
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, RE_STD_HAS_INT64
 
 
 //   the framework root above is load-bearing, not conventional. This header

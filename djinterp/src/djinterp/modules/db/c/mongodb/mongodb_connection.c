@@ -47,9 +47,9 @@
 #include "../db_internal.h"      // buffers
 #include "./mongodb_internal.h"  // mongoc.h, the floor, the plumbing
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t,
-                                                             // INT32_MAX,
-                                                             // int64_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t,
+                                       // INT32_MAX,
+                                       // int64_t
 
 #if (D_INTERNAL_MONGODB == 1)
 

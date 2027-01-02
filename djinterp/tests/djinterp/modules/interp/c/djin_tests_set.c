@@ -19,7 +19,7 @@
 #include "./djin_tests.h"           // the suite's tests
 #include "./djin_tests_fixtures.h"  // the fixtures
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint32_t
 
 
 /*

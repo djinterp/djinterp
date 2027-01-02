@@ -3,12 +3,17 @@
 #
 #   What `cmake --install` puts under a prefix, for a program outside the
 # tree:
-#     include/djinterp, include/re_std    the headers
+#     include/djinterp                    the headers
 #     lib/                                every library djinterp_add_library
 #                                         made, and the runtime
 #     lib/cmake/djinterp/                 the package find_package(djinterp)
 #                                         reads
 #     lib/pkgconfig/djinterp.pc           the same for pkg-config
+#   and, where re_std was not installed already but built with (re_std.cmake),
+# re_std's own headers and package, which every one of these asks for. They
+# have no machine code, so CMake's and pkg-config's files are under share/:
+# a program that names a prefix in PKG_CONFIG_PATH names lib/pkgconfig and
+# share/pkgconfig.
 #
 #     find_package(djinterp 0.8 REQUIRED)
 #     target_link_libraries(program PRIVATE djinterp::c_core)
@@ -16,8 +21,8 @@
 #   An installed library's name is its target's with djinterp:: for
 # djinterp_: djinterp::c_core, djinterp::c_desc, djinterp::cpp.
 # djinterp::headers is the headers alone, for a program that uses only what
-# is all header: re_std, meta and most of the C++ side. pkg-config has two
-# names, djinterp for every library and djinterp-headers for none.
+# is all header: meta and most of the C++ side. pkg-config has two names,
+# djinterp for every library and djinterp-headers for none.
 #   A program that links a library is compiled with the knobs it was built
 # with (memory's layout, the codecs it lacks), which the targets and the .pc
 # file carry; one that takes the headers alone chooses its own.
@@ -59,12 +64,9 @@ set(_djinterp_package_dir "${CMAKE_INSTALL_LIBDIR}/cmake/djinterp")
 # -----------------------------------------------------------------------------
 # 1. the headers
 # -----------------------------------------------------------------------------
-#   re_std's umbrellas have no extension, as the standard's have none, so
-# what is installed is every file less what a header's folder can hold
-# besides.
+#   Every file less what a header's folder can hold besides.
 install(DIRECTORY
         "${DJINTERP_INC_ROOT}/djinterp"
-        "${DJINTERP_INC_ROOT}/re_std"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
     COMPONENT   djinterp_headers
     PATTERN "djinterp/tools"             EXCLUDE
@@ -80,10 +82,19 @@ if (EXISTS "${DJINTERP_PROJECT_ROOT}/../LICENSE")
         COMPONENT   djinterp_headers)
 endif()
 
+# the notices of the work that parts of the tree follow, which go with them
+file(GLOB _djinterp_notices "${DJINTERP_PROJECT_ROOT}/docs/*_license.txt")
+if (_djinterp_notices)
+    install(FILES ${_djinterp_notices}
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/djinterp"
+        COMPONENT   djinterp_headers)
+endif()
+
 add_library(djinterp_header_only INTERFACE)
 target_include_directories(djinterp_header_only INTERFACE
     "$<BUILD_INTERFACE:${DJINTERP_INC_ROOT}>"
     "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>")
+target_link_libraries(djinterp_header_only INTERFACE re_std::re_std)
 set_target_properties(djinterp_header_only PROPERTIES EXPORT_NAME headers)
 
 # -----------------------------------------------------------------------------
@@ -121,7 +132,16 @@ install(EXPORT  djinterp_targets
     DESTINATION "${_djinterp_package_dir}"
     COMPONENT   djinterp_libraries)
 
-# it finds everything from its own folder, so a plain configure_file does
+# it finds everything from its own folder, so a plain configure_file does; the
+# way from there to the prefix, unless the libraries' folder is a whole path
+if (IS_ABSOLUTE "${CMAKE_INSTALL_LIBDIR}")
+    set(_djinterp_package_prefix "${CMAKE_INSTALL_PREFIX}")
+else()
+    string(REGEX REPLACE "[^/]+" ".." _djinterp_package_prefix
+           "${_djinterp_package_dir}")
+    set(_djinterp_package_prefix
+        "\${CMAKE_CURRENT_LIST_DIR}/${_djinterp_package_prefix}")
+endif()
 configure_file(
     "${DJINTERP_LIBRARY_ROOT}/djinterp-config.cmake.in"
     "${CMAKE_CURRENT_BINARY_DIR}/djinterp-config.cmake"

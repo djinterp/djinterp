@@ -105,7 +105,7 @@ TABLE OF CONTENTS
 #include "./option_common.h"      // struct dj_option, fn_option_project
 #include "./option_set_common.h"  // struct dj_option_set
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint32_t
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h

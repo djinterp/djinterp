@@ -46,7 +46,7 @@
 #include <stdarg.h>  // va_list
 #include <stddef.h>  // size_t
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, uint64_t
 
 
 /*

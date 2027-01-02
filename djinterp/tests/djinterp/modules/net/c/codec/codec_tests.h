@@ -65,7 +65,7 @@ TABLE OF CONTENTS
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 #include "../net_tests_assert.h"  // asserts
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t
 
 
 D_EXTERN_C_BEGIN

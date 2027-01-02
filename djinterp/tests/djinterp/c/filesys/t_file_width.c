@@ -45,7 +45,7 @@
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/dfile.h"  // unit under test
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint8_t,
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint8_t,
                                                      // uint32_t, uint64_t
 
 static int dj_internal_tests_checks   = 0;

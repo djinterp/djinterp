@@ -98,6 +98,7 @@ get_filename_component(DJINTERP_CLI_ROOT
 # whether the compiler builds a level as itself, asked of every level
 # below; the enclosing project has it already
 include("${DJINTERP_CLI_ROOT}/build/cmake/djinterp/standards.cmake")
+include("${DJINTERP_CLI_ROOT}/build/cmake/djinterp/re_std.cmake")
 
 set(DJINTERP_CLI_C_LEVELS "99;11;17;23" CACHE STRING
     "C levels the command-line kit's C suites are built and run at")
@@ -290,7 +291,7 @@ foreach(_library IN ITEMS djinterp_cli_parser_testing djinterp_cli_testing
         POSITION_INDEPENDENT_CODE ON)
 
     target_include_directories(${_library}
-        PUBLIC "${DJINTERP_CLI_ROOT}/inc")
+        PUBLIC "${DJINTERP_CLI_ROOT}/inc" "${DJINTERP_RE_STD_INCLUDE}")
     target_compile_definitions(${_library}
         PUBLIC D_TESTING=1
                RE_STD_CFG_TESTING=1)

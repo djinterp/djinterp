@@ -23,15 +23,16 @@
 * path:      /src/djinterp/c/desc/desc_book.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_book.h"  // corresponding header
 // std
+#include <limits.h>  // LONG_MAX
 #include <stddef.h>  // NULL, size_t
 #include <stdio.h>   // snprintf
 #include <stdlib.h>  // calloc, free, malloc, realloc, strtoul
-#include <string.h>  // memcmp, memcpy, memmove, memset, strchr, strcmp,
-                     // strlen, strncmp, strpbrk, strrchr, strstr
+#include <string.h>  // memchr, memcmp, memcpy, memmove, memset, strchr,
+                     // strcmp, strlen, strncmp, strpbrk, strrchr, strstr
 // djinterp
 #include "../../../../inc/djinterp/c/util/archive/archive_common.h"  // zip
 
@@ -571,22 +572,28 @@ d_internal_desc_book_decode(
                 }
             }
 
-            // else a numbered one, decimal or hexadecimal
+            // else a numbered one, decimal or hexadecimal: its number copied,
+            // since strtoul reads up to a byte that is no digit, and the text
+            // may end before one
             if ( (used == 0u)      &&
                  (i + 2u < _size)  &&
                  (_xml[i + 1u] == '#') )
             {
-                char* end = NULL;
-                const int hex = ( (_xml[i + 2u] == 'x') ||
-                                  (_xml[i + 2u] == 'X') ) ? 1 : 0;
+                char         number[32] = { 0 };
+                const size_t left       = _size - i - 2u;
+                char*        end        = NULL;
 
-                code = strtoul(_xml + i + 2u + (size_t)hex,
+                memcpy(number,
+                       _xml + i + 2u,
+                       (left < sizeof(number)) ? left : sizeof(number) - 1u);
+
+                const int hex = ( (number[0] == 'x') ||
+                                  (number[0] == 'X') ) ? 1 : 0;
+
+                code = strtoul(number + hex,
                                &end,
                                (hex != 0) ? 16 : 10);
-                used = ( (end != NULL)                   &&
-                         ((size_t)(end - _xml) < _size)  &&
-                         (*end == ';') ) ? (size_t)(end - (_xml + i)) + 1u
-                                         : 0u;
+                used = (*end == ';') ? (size_t)(end - number) + 3u : 0u;
             }
         }
         else if ( (_xml[i] == '_')       &&
@@ -3131,6 +3138,12 @@ d_internal_desc_book_insert(
         ++name;
     }
 
+    // an end tag that the part ends in the middle of is none
+    if (name == size)
+    {
+        return -1;
+    }
+
     int held = d_internal_desc_book_add(&out,
                                         xml,
                                         close);
@@ -3895,8 +3908,10 @@ d_internal_desc_book_with(
     }
 
     {
-        const char* const close = strchr(_xml + value,
-                                         _xml[value - 1u]);
+        // its closing quote, in the tag
+        const char* const close = (const char*)memchr(_xml + value,
+                                                      _xml[value - 1u],
+                                                      end - value);
         const size_t      after = (close != NULL) ? (size_t)(close - _xml)
                                                   : value;
 
@@ -4080,6 +4095,38 @@ d_internal_desc_book_put_added(
 }
 
 /**
+ * @brief The shared strings' count of references, as written again: what the
+ *        part said, and the references the cells set moved.
+ *
+ * @param[in] _said   the count the part gave, as text.
+ * @param[in] _moved  the references moved, below 0 where there are fewer.
+ * @return the count: 0 at the least, and at the most what a long holds.
+ */
+static
+long
+d_internal_desc_book_references(
+    const char* _said,
+    long        _moved
+)
+{
+    const unsigned long given = strtoul(_said,
+                                        NULL,
+                                        10);
+    const long          said  = (given < (unsigned long)LONG_MAX)
+        ? (long)given
+        : LONG_MAX;
+
+    // the sum stops at what a long holds
+    if ( (_moved > 0l) &&
+         (said > (LONG_MAX - _moved)) )
+    {
+        return LONG_MAX;
+    }
+
+    return ((said + _moved) > 0l) ? (said + _moved) : 0l;
+}
+
+/**
  * @brief Writes the shared strings' part again: as read, the strings added
  *        before its end, and its counts set.
  *
@@ -4133,16 +4180,12 @@ d_internal_desc_book_put_strings(
                                          &count) ==
           1) )
     {
-        const long said = (long)strtoul(count.data,
-                                        NULL,
-                                        10);
-
         (void)snprintf(number,
                        sizeof(number),
                        "%ld",
-                       (said + _book->shared_references > 0l)
-                           ? said + _book->shared_references
-                           : 0l);
+                       d_internal_desc_book_references(
+                           count.data,
+                           _book->shared_references));
         held = d_internal_desc_book_with(&head,
                                          xml,
                                          close,

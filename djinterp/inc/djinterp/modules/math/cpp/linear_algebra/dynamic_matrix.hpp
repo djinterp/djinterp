@@ -95,9 +95,9 @@ TABLE OF CONTENTS
 #include "./matrix.hpp"                           // matrix
 #include "./vector.hpp"                           // vector
 // re_std
-#include "../../../../../re_std/cpp/type_traits/enable_if.hpp"      // enable_if
+#include <re_std/cpp/type_traits/enable_if.hpp>      // enable_if
 // is_arithmetic
-#include "../../../../../re_std/cpp/type_traits/is_arithmetic.hpp"
+#include <re_std/cpp/type_traits/is_arithmetic.hpp>
 
 
 NS_DJINTERP

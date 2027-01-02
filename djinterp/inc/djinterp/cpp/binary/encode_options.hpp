@@ -104,7 +104,7 @@ TABLE OF CONTENTS
 #include "../meta/type_utility.hpp"  // clean_t
 #include "./encode.hpp"              // DByte, DByteString, the member surface
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // uint32_t, uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // uint32_t, uint64_t
 
 
 NS_DJINTERP

@@ -102,8 +102,8 @@ TABLE OF CONTENTS
 // functions that return void
 #include "../../c/net_common.h"                    // D_INTERNAL_NET_HAS_INT64
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // uint32_t, uint64_t
-#include "../../../../../re_std/cpp/expected/expected.hpp"  // re_std::expected
+#include <re_std/cpp/cstdint/cstdint.hpp>  // uint32_t, uint64_t
+#include <re_std/cpp/expected/expected.hpp>  // re_std::expected
 
 // 64-bit floor: this header needs a 64-bit integer type, and compiles to
 // nothing where the build has none - ISO strict C++98 wherever int64_t is

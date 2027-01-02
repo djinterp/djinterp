@@ -15,6 +15,7 @@
 * double is evaluated as double: on the x87 it refuses to compile (S418).
 *
 *   Build (from the repo root), at any level from C++98:
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
 *         tests/djinterp/modules/math/cpp/t_expression_face.cpp                \
 *         -o t_expression -lm

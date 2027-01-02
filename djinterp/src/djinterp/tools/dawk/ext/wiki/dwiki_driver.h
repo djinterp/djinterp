@@ -41,7 +41,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki.h"  // dj_wiki
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

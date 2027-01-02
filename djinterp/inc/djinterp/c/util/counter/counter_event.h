@@ -81,7 +81,7 @@ TABLE OF CONTENTS
 #include "../../event/event_handler_common.h"  // dj_event_step, D_VERDICT_*
 #include "./counter.h"                         // dj_counter_ref
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, int64_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, int64_t
 
 
 D_EXTERN_C_BEGIN

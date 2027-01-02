@@ -80,7 +80,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"          // framework root
 #include "../../meta/type_traits.hpp"  // conjunction, void_t
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // fixed-width integers
+#include <re_std/cpp/cstdint/cstdint.hpp>  // fixed-width integers
 
 
 NS_DJINTERP

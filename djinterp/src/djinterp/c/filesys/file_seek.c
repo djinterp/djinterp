@@ -29,7 +29,7 @@
 #include "../../../../inc/djinterp/c/filesys/file_desc.h"    // d_file_descriptor_stream
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_seek.h"  // D_INTERNAL_FILE_SEEK_FLUSH
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // INT32_MAX
+#include <re_std/c/cstdint/dstdint.h>  // INT32_MAX
 
 
 // the large-file interface this source needs (file_common.h, 6.4.1)

@@ -140,7 +140,7 @@ TABLE OF CONTENTS
                                                          // dj_arg_buffer
 #include "./cli_program.h"                               // dj_cli_program
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"          // uint32_t
+#include <re_std/c/cstdint/dstdint.h>          // uint32_t
 
 
 //==============================================================================

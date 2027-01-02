@@ -27,7 +27,7 @@
 // djinterp
 #include "../../../../inc/djinterp/c/event/event_table_common.h"  // the table
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, uint32_t
 
 
 // D_INTERNAL_EVENT_TABLE_FLAG_DISPATCHING

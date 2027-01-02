@@ -18,7 +18,7 @@
 #define DJINTERP_TESTS_C_ENV_TESTS_H 1
 
 // std
-#include "../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
+#include <re_std/c/cstdint/dstdint.h>  // fixed-width integers
 #include <stdlib.h>
 // djinterp
 #include "../../../inc/djinterp/c/djinterp.h"

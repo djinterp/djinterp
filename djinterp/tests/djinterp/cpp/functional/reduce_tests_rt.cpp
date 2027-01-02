@@ -20,7 +20,7 @@
 // djinterp
 #include "reduce_tests.hpp"  // the suite's declarations
 // re_std
-#include "../../../../inc/re_std/cpp/vector/vector"  // re_std::vector
+#include <re_std/cpp/vector/vector>  // re_std::vector
 
 
 NS_DJINTERP

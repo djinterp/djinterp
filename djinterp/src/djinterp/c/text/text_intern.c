@@ -22,7 +22,7 @@
 #include "../../../../inc/djinterp/c/dckdint.h"     // d_ckd_add, d_ckd_mul
 #include "../../../../inc/djinterp/c/util/dhash.h"  // d_hash_fnv1a32_bytes
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, UINT32_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, UINT32_MAX
 
 
 // dj_text_intern

@@ -65,7 +65,7 @@ TABLE OF CONTENTS
 #include "./desc_en_grammar.hpp"       // en::*, English's constructions
 #include "../../c/desc/desc_en.h"      // English, in C
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // int64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // int64_t
 
 #if D_CFG_DESC_ENGLISH
 

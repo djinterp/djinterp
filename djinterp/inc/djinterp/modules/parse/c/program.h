@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/modules/parse/c/program.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -100,8 +100,8 @@ TABLE OF CONTENTS
 #include "./machine.h"  // dj_parse_op_set, what a program is verified and disassembled against
 #include "./pool.h"                 // dj_parse_pool, the variable operands
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, int32_t,
-                                                   // uint8_t, uint32_t, ...
+#include <re_std/c/cstdint/dstdint.h>  // uint16_t, int32_t,
+                                       // uint8_t, uint32_t, ...
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
@@ -449,7 +449,8 @@ d_parse_program_charset(
  *
  * @param[in] _program  the program whose pool to read; may be NULL.
  * @param[in] _index    the index d_parse_program_intern_name returned.
- * @return the name, or "" when the index names no entry. Never NULL.
+ * @return the name, or "" when the index names no entry, or one that is not a
+ *         string. Never NULL.
  */
 D_INLINE
 const char*
@@ -464,8 +465,19 @@ d_parse_program_name(
         return "";
     }
 
-    return d_parse_pool_string(&_program->pool,
-                               _index);
+    const char* const name   = d_parse_pool_string(&_program->pool,
+                                                   _index);
+    const uint32_t    length = d_parse_pool_length(&_program->pool,
+                                                   _index);
+
+    // a blob with no terminator is not a name, whatever it was interned as
+    if ( (length == 0u) ||
+         (name[length - 1u] != '\0') )
+    {
+        return "";
+    }
+
+    return name;
 }
 
 // 3.4    Verification

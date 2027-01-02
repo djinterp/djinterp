@@ -32,6 +32,7 @@ if (BUILD_TESTING AND DJINTERP_MINGW_CXX AND NOT WIN32)
                  COMMAND "${DJINTERP_MINGW_CXX}" -std=c++${_std}
                          -fsyntax-only -Wall -Wextra -Werror
                          "-I${DJINTERP_INC_ROOT}"
+                         "-I${DJINTERP_RE_STD_INCLUDE}"
                          "${_tests_dir}/file_tree_windows_probe.cpp")
         set_tests_properties(file_tree_windows_mingw_cxx${_std}
                              PROPERTIES LABELS container)

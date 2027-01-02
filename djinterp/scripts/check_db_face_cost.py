@@ -31,6 +31,9 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# re_std's place is asked of the script that knows it
+sys.path.insert(0, os.path.join(ROOT, 'scripts', 'ci'))
+import re_std_root
 SOURCE = os.path.join(ROOT, 'tests', 'unintegrated', 'cpp', 'db',
                       't_db_face_cost.cpp')
 LEVELS = 'c++98 c++11 c++14 c++17 c++20 c++23 c++26'
@@ -130,8 +133,10 @@ def main(argv):
                 obj = os.path.join(work, 'cost.o')
                 build = subprocess.run(
                     [cxx, flag(level), '-O2', '-D_XOPEN_SOURCE=700'] + extra +
-                    ['-I' + os.path.join(ROOT, 'inc'), '-c', SOURCE, '-o',
-                     obj], capture_output=True, text=True)
+                    ['-I' + os.path.join(ROOT, 'inc'),
+                     '-I' + os.path.join(re_std_root.root(), 'include'),
+                     '-c', SOURCE, '-o', obj],
+                    capture_output=True, text=True)
                 if build.returncode != 0:
                     print('FAIL %s (the build)' % name)
                     print(build.stderr.strip())

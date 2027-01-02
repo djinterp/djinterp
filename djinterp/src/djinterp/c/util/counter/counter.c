@@ -21,7 +21,7 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, INT64_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t, INT64_MAX
 
 
 //==============================================================================

@@ -23,7 +23,7 @@
 * path:      /src/djinterp/c/desc/desc_grammar.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -33,8 +33,8 @@
 #include <string.h>  // memchr, memcmp, memcpy, memset, strchr, strcmp,
                      // strlen
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t,
-                                                       // uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, uint16_t,
+                                       // uint32_t, uint64_t
 
 
 //==============================================================================
@@ -4778,7 +4778,7 @@ d_internal_desc_fold(
                                                               " : ");
     const size_t            arrow = d_internal_desc_fold_find(_line,
                                                               _size,
-                                                              colon,
+                                                              colon + 3u,
                                                               " => ");
     size_t                  start = 4u;
     size_t                  end   = colon;

@@ -7,5 +7,6 @@ includedir=@_djinterp_pc_includedir@
 Name: djinterp
 Description: C and C++ library
 Version: @PROJECT_VERSION@
+Requires: re_std >= @DJINTERP_RE_STD_VERSION@
 Libs: -L${libdir} @_djinterp_pc_libs@
 Cflags: -I${includedir} @_djinterp_pc_defines@

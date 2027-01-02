@@ -18,7 +18,7 @@
 #include "../../../../../../../inc/djinterp/modules/test/config/c/cfg_test_counter.h"  // D_INTERNAL_TEST_COUNTER_*
 #include "../../../../../../../inc/djinterp/modules/test/c/util/counter/test_counter.h"  // D_TEST_TALLY_CAPACITY
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t
 
 
 //==============================================================================

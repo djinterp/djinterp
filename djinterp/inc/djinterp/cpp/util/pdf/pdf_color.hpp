@@ -51,7 +51,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"  // framework root
 #include "../color/color.hpp"  // native color models + color_cast
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint8_t
 
 
 NS_DJINTERP

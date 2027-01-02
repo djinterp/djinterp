@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/dtime_tests_register.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./dtime_tests.h"  // corresponding header
 
@@ -52,6 +52,47 @@ d_tests_dtime_timespec_to_ns(void)
     }
 
     D_TEST_REQUIRE(d_timespec_to_ns(NULL) == 0);
+
+    return true;
+}
+
+/*
+d_tests_dtime_timespec_coarser
+  The milliseconds and the microseconds are the total, truncated toward zero,
+on both sides of the epoch.
+  Tests the following:
+  - a nanosecond before the epoch, {-1, 999999999}, is 0 of either
+  - {-1, 500000} is -999 ms and -999500 us
+  - {1, -500000} is 999 ms, and {-1, -500000} is -1000 ms
+*/
+bool
+d_tests_dtime_timespec_coarser(void)
+{
+    struct timespec ts;
+
+    ts.tv_sec  = -1;
+    ts.tv_nsec = 999999999L;
+    D_TEST_REQUIRE(d_timespec_to_ms(&ts) == 0);
+    D_TEST_REQUIRE(d_timespec_to_us(&ts) == 0);
+
+    ts.tv_sec  = -1;
+    ts.tv_nsec = 500000L;
+    D_TEST_REQUIRE(d_timespec_to_ms(&ts) == -999);
+    D_TEST_REQUIRE(d_timespec_to_us(&ts) == -999500);
+
+    ts.tv_sec  = -1;
+    ts.tv_nsec = 1L;
+    D_TEST_REQUIRE(d_timespec_to_us(&ts) == -999999);
+
+    ts.tv_sec  = 1;
+    ts.tv_nsec = -500000L;
+    D_TEST_REQUIRE(d_timespec_to_ms(&ts) == 999);
+    D_TEST_REQUIRE(d_timespec_to_us(&ts) == 999500);
+
+    ts.tv_sec  = -1;
+    ts.tv_nsec = -500000L;
+    D_TEST_REQUIRE(d_timespec_to_ms(&ts) == -1000);
+    D_TEST_REQUIRE(d_timespec_to_us(&ts) == -1000500);
 
     return true;
 }
@@ -137,6 +178,67 @@ d_tests_dtime_timegm_normalizes(void)
     tm.tm_mday = 1;
     D_TEST_REQUIRE(d_timegm(&tm) == 0);
     D_TEST_REQUIRE(d_timegm(NULL) == (time_t)-1);
+
+    return true;
+}
+
+/*
+d_tests_dtime_timegm_wide
+  Fields far outside their ranges, which timegm and its fallback both carry.
+  Tests the following:
+  - a hundred million minutes after the epoch are 2160-02-18 10:40
+  - a million hours after it are 2084-01-29 16:00
+  - 1600-03-01, before the epoch and after a leap day, and the same day by
+    months counted back from 1970
+*/
+bool
+d_tests_dtime_timegm_wide(void)
+{
+    struct tm tm;
+    time_t    a;
+
+    // a time_t of 32 bits ends in 2038
+    if (sizeof(time_t) < 8)
+    {
+        return true;
+    }
+
+    memset(&tm, 0, sizeof(tm));
+    tm.tm_year = 70;
+    tm.tm_mday = 1;
+    tm.tm_min  = 100000000;
+    a          = d_timegm(&tm);
+    D_TEST_REQUIRE((double)a == 6000000000.0);
+    D_TEST_REQUIRE( (tm.tm_year == 260) && (tm.tm_mon == 1) );
+    D_TEST_REQUIRE( (tm.tm_mday == 18) && (tm.tm_hour == 10) );
+    D_TEST_REQUIRE(tm.tm_min == 40);
+
+    memset(&tm, 0, sizeof(tm));
+    tm.tm_year = 70;
+    tm.tm_mday = 1;
+    tm.tm_hour = 1000000;
+    a          = d_timegm(&tm);
+    D_TEST_REQUIRE((double)a == 3600000000.0);
+    D_TEST_REQUIRE( (tm.tm_year == 184) && (tm.tm_mon == 0) );
+    D_TEST_REQUIRE( (tm.tm_mday == 29) && (tm.tm_hour == 16) );
+
+// Windows' _mkgmtime takes no time before the epoch
+#if !defined(D_TIME_PLATFORM_WINDOWS)
+    memset(&tm, 0, sizeof(tm));
+    tm.tm_year = 1600 - 1900;
+    tm.tm_mon  = 2;
+    tm.tm_mday = 1;
+    a          = d_timegm(&tm);
+    D_TEST_REQUIRE((double)a == -11670912000.0);
+
+    memset(&tm, 0, sizeof(tm));
+    tm.tm_year = 70;
+    tm.tm_mon  = -(370 * 12) + 2;
+    tm.tm_mday = 1;
+    a          = d_timegm(&tm);
+    D_TEST_REQUIRE((double)a == -11670912000.0);
+    D_TEST_REQUIRE( (tm.tm_year == 1600 - 1900) && (tm.tm_mon == 2) );
+#endif
 
     return true;
 }

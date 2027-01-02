@@ -89,8 +89,8 @@ TABLE OF CONTENTS
 #include "./mariadb_common.h"        // dj_mariadb, the layer's results
 #include "./mariadb_connection_options.h"  // dj_mariadb_options
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: the floor;
-                                                      // int64_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // INT64_MAX: the floor;
+                                       // int64_t, uint64_t
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h

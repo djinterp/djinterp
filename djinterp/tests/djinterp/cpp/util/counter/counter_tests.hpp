@@ -39,7 +39,7 @@
 #include "../../../../../inc/djinterp/cpp/util/counter/counter_event.hpp"
 #include "../../../../../inc/djinterp/cpp/event/event_dispatcher.hpp"
 // re_std
-#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uintN_t, intN_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // uintN_t, intN_t
 
 
 // D_CTR_CHECK

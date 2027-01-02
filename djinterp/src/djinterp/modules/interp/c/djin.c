@@ -27,9 +27,9 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, int64_t,
-                                                          // uint32_t,
-                                                          // RE_STD_HAS_INT64
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, int64_t,
+                                       // uint32_t,
+                                       // RE_STD_HAS_INT64
 
 #if RE_STD_HAS_INT64
 

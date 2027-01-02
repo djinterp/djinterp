@@ -163,8 +163,8 @@ TABLE OF CONTENTS
 #include "../net_common.h"                   // dj_net_connection, dj_net_error
 #include "../../config/c/cfg_net.h"          // D_INTERNAL_NET_REQUIRE_BACKENDS
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint8_t,
-                                                      // uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint8_t,
+                                       // uint32_t, uint64_t
 
 
 // 64-bit floor: this header needs a 64-bit integer type, and compiles to

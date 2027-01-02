@@ -42,7 +42,7 @@
 #include "../../../../../inc/djinterp/config/c/util/pdf/cfg_pdf.h"  // D_INTERNAL_PDF_COMPRESS_LEVEL
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_backend.h"  // dj_pdf_capabilities
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint8_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint8_t
 
 
 // D_TESTS_PDF_W_CHECK

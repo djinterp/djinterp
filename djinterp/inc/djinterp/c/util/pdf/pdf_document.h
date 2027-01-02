@@ -114,7 +114,7 @@ TABLE OF CONTENTS
 #include "./pdf_primitives.h"  // dj_pdf_point, dj_pdf_size, dj_pdf_font, ...
 #include "./pdf_backend.h"     // dj_pdf_capabilities
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 D_EXTERN_C_BEGIN

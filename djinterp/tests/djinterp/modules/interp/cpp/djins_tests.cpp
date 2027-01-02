@@ -47,7 +47,7 @@
 #include "../../../../../inc/djinterp/modules/parse/c/diagnostic.h"  // the sink
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the kit's parser
 // re_std
-#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int64_t
 
 
 using djinterp::interp::DBlockEndFn;

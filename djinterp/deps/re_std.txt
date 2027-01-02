@@ -1,0 +1,15 @@
+What deps/re_std is a copy of: re_std 0.9.1, from
+https://github.com/snealbli/re_std, at the commit below. Each line after it
+is a file or a folder of the copy, with the id that git gives it there.
+  scripts/ci/check_re_std_copy.py writes this file and holds the copy to it.
+Change nothing under deps/re_std: change re_std, and take a new copy.
+
+commit 69b555de76fb63a6b29787e69e4e967e18c69e56
+609fcdc2b07aa8475bdd47b5b353691b696943a9  CMakeLists.txt
+49fcd066cc91493e70081adbeb1f06137ef2fbfb  LICENSE
+7067d80175140ac26789683546c7280a37bb4878  README.txt
+22f7467fa611c807f777e19f933f68e63f7b6106  cmake/re_std-config.cmake
+16f9f7c3c1a5346aa17083f6cb8886859f0610b1  cmake/re_std.pc.in
+c1cc784a04ab2e55e0a8b4f964f2a6e07822523f  docs/freebsd_catrig_license.txt
+861b74f3c812088755fd185d964e82a244503bbd  docs/unicode_license_v3.txt
+757ce68d979f40e476e1c8814a7285eeb5c138ca  include

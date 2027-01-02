@@ -35,7 +35,7 @@
 #include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_reader.h"  // dj_smtp_reader
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // TLS sessions
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // SIZE_MAX
 
 
 // D_INTERNAL_SMTP_USER_MAX

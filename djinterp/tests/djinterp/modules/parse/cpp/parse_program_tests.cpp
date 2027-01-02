@@ -29,7 +29,7 @@
 #include "../../../../../inc/djinterp/modules/parse/cpp/pool.hpp"        // DPool, DFixedPool
 #include "../../../../../inc/djinterp/modules/parse/cpp/program.hpp"     // DProgram, instr, shape
 // re_std
-#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int32_t,
                                                     // uint32_t, uint64_t
 
 namespace

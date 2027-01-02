@@ -123,7 +123,7 @@ V.    STRUCTURAL DETECTION                  (is_expr_layer / is_expression)
 #include "../../../../cpp/functional/cofree.hpp"             // DCofree,
                                                              // cofree_map
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int32_t
 
 
 NS_DJINTERP

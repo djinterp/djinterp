@@ -55,7 +55,7 @@ TABLE OF CONTENTS
 #include "../../dnode.h"    // dj_node_tree
 #include "./dtoken_node.h"  // dj_token_node_stats
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

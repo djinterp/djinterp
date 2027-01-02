@@ -9,7 +9,8 @@
 * repository built here from nothing - loose objects deflated by hand and
 * by zlib, refs loose and packed, a history with a merge, reflogs, an index
 * and a work tree - read for its objects, revisions, history, status,
-* ignored files and attributes.
+* ignored files and attributes. Its packs and its index are written here
+* too, sound and damaged, and what is damaged is refused.
 *   With --corpus, it reads every ignore, attribute and configuration file
 * under the directories named, proving each reading sound, and every
 * repository it finds there, reading each object its refs reach and proving
@@ -33,7 +34,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/git/test_dgit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_repo.h"  // corresponding header
 // std
@@ -4307,6 +4308,511 @@ d_tests_settings(
     return;
 }
 
+// dj_tests_packed
+//   struct: one object of a pack the checks write: its name's first byte, the
+//   rest of the name zeros; its type, 7 for a delta that names its base; the
+//   base's first byte; the size its header says; and what its stream holds.
+struct dj_tests_packed
+{
+    unsigned char name;
+    unsigned char type;
+    unsigned char base;
+    size_t        size;
+    const char*   bytes;
+    size_t        length;
+};
+
+/**
+ * @brief A pack and its index of version 2, written of objects given in their
+ *        names' order.
+ *
+ * @param[in,out] _world    the repository the checks build.
+ * @param[in]     _name     the pack's name.
+ * @param[in]     _objects  the objects, of at most 15 bytes each.
+ * @param[in]     _count    how many, at most 4.
+ * @param[in]     _place    the place the index gives each; 0 for its own. One
+ *                          with its top bit set is a large place, and the
+ *                          table of them then holds one, the first object's.
+ * @param[in]     _said     how many objects the index says it has; 0 for
+ *                          `_count`.
+ * @return true when written; false otherwise.
+ *
+ * Long as a pack and its index are each written from end to end.
+ */
+static
+bool
+d_tests_pack(
+    struct dj_tests_world*        _world,
+    const char*                   _name,
+    const struct dj_tests_packed* _objects,
+    size_t                        _count,
+    uint32_t                      _place,
+    uint32_t                      _said
+)
+{
+    const size_t  hash       = d_git_repo_hash_size(_world->repo);
+    unsigned char pack[1024] = {0};
+    unsigned char idx[2048]  = {0};
+    uint32_t      places[4]  = {0};
+    char          path[1200] = {0};
+    size_t        used       = 12u;
+    size_t        at         = 8u;
+    bool          ok         = true;
+
+    memcpy(pack,
+           "PACK",
+           4u);
+    d_tests_put_u32(&pack[4],
+                    2u);
+    d_tests_put_u32(&pack[8],
+                    (uint32_t)_count);
+
+    // each object: its type and size in a byte, its base, its stream
+    for (size_t object = 0u; object < _count; ++object)
+    {
+        size_t               size   = 0u;
+        unsigned char* const stream =
+            d_tests_stored((const unsigned char*)_objects[object].bytes,
+                           _objects[object].length,
+                           &size);
+
+        ok             = ( (ok) &&
+                           (stream != NULL) );
+        places[object] = (uint32_t)used;
+        pack[used]     = (unsigned char)((_objects[object].type << 4)
+                                         | _objects[object].size);
+        ++used;
+
+        // a delta's base, by name
+        if (_objects[object].type == 7u)
+        {
+            pack[used]  = _objects[object].base;
+            used       += hash;
+        }
+
+        // the stream, when there was memory for it
+        if (stream)
+        {
+            memcpy(&pack[used],
+                   stream,
+                   size);
+            used += size;
+        }
+
+        free(stream);
+    }
+
+    used += hash;
+    memcpy(idx,
+           "\377tOc",
+           4u);
+    d_tests_put_u32(&idx[4],
+                    2u);
+
+    // the fanout: how many names begin with each byte or one before it
+    for (unsigned first = 0u; first < 256u; ++first)
+    {
+        uint32_t before = 0u;
+
+        // each name
+        for (size_t object = 0u; object < _count; ++object)
+        {
+            before += (_objects[object].name <= first) ? 1u : 0u;
+        }
+
+        d_tests_put_u32(&idx[at],
+                        ( (first == 255u) &&
+                          (_said != 0u) ) ? _said : before);
+        at += 4u;
+    }
+
+    // the names, room for their checksums, and the places
+    for (size_t object = 0u; object < _count; ++object)
+    {
+        idx[at + (object * hash)] = _objects[object].name;
+        d_tests_put_u32(&idx[at + (_count * (hash + 4u)) + (object * 4u)],
+                        (_place != 0u) ? _place : places[object]);
+    }
+
+    at += _count * (hash + 8u);
+
+    // the table of large places, of one
+    if ((_place & 0x80000000u) != 0u)
+    {
+        d_tests_put_u32(&idx[at + 4u],
+                        places[0]);
+        at += 8u;
+    }
+
+    at += 2u * hash;
+    (void)snprintf(path,
+                   sizeof(path),
+                   "%s/objects/pack/pack-%s.pack",
+                   _world->git_dir,
+                   _name);
+    ok = ( (ok) &&
+           (d_tests_put(path,
+                        pack,
+                        used)) );
+    (void)snprintf(path,
+                   sizeof(path),
+                   "%s/objects/pack/pack-%s.idx",
+                   _world->git_dir,
+                   _name);
+
+    return ( (ok) &&
+             (d_tests_put(path,
+                          idx,
+                          at)) );
+}
+
+/**
+ * @brief Whether an object of a pack the checks wrote reads as it should.
+ *
+ * @param[in,out] _world  the repository the checks build.
+ * @param[in]     _name   the first byte of its name.
+ * @param[in]     _want   its content; NULL for one to be refused.
+ * @param[in]     _what   the check's name.
+ */
+static
+void
+d_tests_packed_is(
+    struct dj_tests_world* _world,
+    unsigned char          _name,
+    const char*            _want,
+    const char*            _what
+)
+{
+    struct dj_git_oid    oid    = {0};
+    struct dj_git_object object = {0};
+
+    memset(&oid,
+           0,
+           sizeof(oid));
+    oid.bytes[0] = _name;
+
+    const bool read = d_git_repo_read(_world->repo,
+                                      &oid,
+                                      &object);
+
+    d_tests_check( (_want) ? ( (read)                              &&
+                               (object.type == D_GIT_OBJECT_BLOB)  &&
+                               (object.size == strlen(_want))      &&
+                               (memcmp(object.data,
+                                       _want,
+                                       object.size) == 0) )
+                           : !read,
+                   _what);
+    d_git_object_release(&object);
+
+    return;
+}
+
+/**
+ * @brief Packs written here: a delta that names its base, and a place in the
+ *        table of large ones, read; and refused, a place past that table, an
+ *        index too short for its count, an object that is not its size, and
+ *        deltas that are their own bases, in one pack and through two.
+ *
+ * @param[in] _directory  the directory the repository goes beneath.
+ *
+ * Long as the packs are each written, then each read.
+ */
+static
+void
+d_tests_packs(
+    const char* _directory
+)
+{
+    // a delta: a base of 3 bytes, a result of 3, and a copy of the base
+    static const char                   delta[]    = "\3\3\220\3";
+    static const struct dj_tests_packed sound[2]   = {
+        { 0x11u, 3u, 0u,    3u, "abc", 3u },
+        { 0x12u, 7u, 0x11u, 4u, delta, 4u } };
+    static const struct dj_tests_packed large[1]   = {
+        { 0x21u, 3u, 0u, 3u, "abc", 3u } };
+    static const struct dj_tests_packed past[1]    = {
+        { 0x31u, 3u, 0u, 3u, "abc", 3u } };
+    static const struct dj_tests_packed many[1]    = {
+        { 0x41u, 3u, 0u, 3u, "abc", 3u } };
+    static const struct dj_tests_packed sized[2]   = {
+        { 0x51u, 3u, 0u, 4u, "abc", 3u },
+        { 0x52u, 3u, 0u, 0u, "abc", 3u } };
+    static const struct dj_tests_packed ring[3]    = {
+        { 0x61u, 7u, 0x61u, 4u, delta, 4u },
+        { 0x62u, 7u, 0x63u, 4u, delta, 4u },
+        { 0x63u, 7u, 0x62u, 4u, delta, 4u } };
+    static const struct dj_tests_packed through[2] = {
+        { 0x71u, 7u, 0x72u, 4u, delta, 4u },
+        { 0x72u, 7u, 0x71u, 4u, delta, 4u } };
+    struct dj_tests_world               world      = {0};
+
+    // the repository, and its packs
+    if ( (!d_tests_world_make(&world,
+                              _directory,
+                              "packs",
+                              "[core]\n\trepositoryformatversion = 0\n"))  ||
+         (!d_tests_pack(&world,
+                        "sound",
+                        sound,
+                        2u,
+                        0u,
+                        0u))                                               ||
+         (!d_tests_pack(&world,
+                        "large",
+                        large,
+                        1u,
+                        0x80000000u,
+                        0u))                                               ||
+         (!d_tests_pack(&world,
+                        "past",
+                        past,
+                        1u,
+                        0x80000001u,
+                        0u))                                               ||
+         (!d_tests_pack(&world,
+                        "many",
+                        many,
+                        1u,
+                        0u,
+                        0xFFFFFFFFu))                                      ||
+         (!d_tests_pack(&world,
+                        "sized",
+                        sized,
+                        2u,
+                        0u,
+                        0u))                                               ||
+         (!d_tests_pack(&world,
+                        "ring",
+                        ring,
+                        3u,
+                        0u,
+                        0u))                                               ||
+         (!d_tests_pack(&world,
+                        "through-1",
+                        &through[0],
+                        1u,
+                        0u,
+                        0u))                                               ||
+         (!d_tests_pack(&world,
+                        "through-2",
+                        &through[1],
+                        1u,
+                        0u,
+                        0u))                                               ||
+         (!d_tests_world_reopen(&world)) )
+    {
+        d_tests_check(false,
+                      "the packs are written");
+        d_git_repo_free(world.repo);
+
+        return;
+    }
+
+    d_tests_packed_is(&world,
+                      0x11u,
+                      "abc",
+                      "an object of a pack read");
+    d_tests_packed_is(&world,
+                      0x12u,
+                      "abc",
+                      "a delta that names its base read");
+    d_tests_packed_is(&world,
+                      0x21u,
+                      "abc",
+                      "a large place read");
+    d_tests_packed_is(&world,
+                      0x31u,
+                      NULL,
+                      "a place past the table of large ones refused");
+    d_tests_packed_is(&world,
+                      0x41u,
+                      NULL,
+                      "an index too short for its count passed over");
+    d_tests_packed_is(&world,
+                      0x51u,
+                      NULL,
+                      "an object shorter than its size refused");
+    d_tests_packed_is(&world,
+                      0x52u,
+                      NULL,
+                      "an object of no size that holds bytes refused");
+    d_tests_packed_is(&world,
+                      0x61u,
+                      NULL,
+                      "a delta that is its own base refused");
+    d_tests_packed_is(&world,
+                      0x62u,
+                      NULL,
+                      "two deltas each the other's base refused");
+    d_tests_packed_is(&world,
+                      0x71u,
+                      NULL,
+                      "the same through two packs refused");
+    d_tests_packed_is(&world,
+                      0x12u,
+                      "abc",
+                      "a sound one read after them");
+    d_git_repo_free(world.repo);
+
+    return;
+}
+
+/**
+ * @brief An index of version 2 that says it has a number of entries and holds
+ *        one, with one extension after it: whether it is refused, and why.
+ *
+ * @param[in,out] _world   the repository the checks build.
+ * @param[in]     _count   how many entries it says it has.
+ * @param[in]     _length  how long its extension says it is, of 4 bytes.
+ * @param[in]     _want    why it is refused; NULL for one that reads.
+ * @param[in]     _what    the check's name.
+ */
+static
+void
+d_tests_index_damaged(
+    struct dj_tests_world* _world,
+    uint32_t               _count,
+    uint32_t               _length,
+    const char*            _want,
+    const char*            _what
+)
+{
+    const size_t  hash       = d_git_repo_hash_size(_world->repo);
+    unsigned char bytes[256] = {0};
+    char          path[1200] = {0};
+    size_t        used       = 12u;
+
+    memcpy(bytes,
+           "DIRC",
+           4u);
+    d_tests_put_u32(&bytes[4],
+                    2u);
+    d_tests_put_u32(&bytes[8],
+                    _count);
+    d_tests_put_u32(&bytes[used + 24u],
+                    0100644u);
+    d_tests_put_u16(&bytes[used + 40u + hash],
+                    1u);
+    bytes[used + 42u + hash]  = 'a';
+    used                     += (43u + hash + 8u) & ~(size_t)7u;
+    memcpy(&bytes[used],
+           "TREE",
+           4u);
+    d_tests_put_u32(&bytes[used + 4u],
+                    _length);
+    used += 12u + hash;
+    (void)snprintf(path,
+                   sizeof(path),
+                   "%s/index",
+                   _world->git_dir);
+
+    // written, and read
+    if ( (d_tests_put(path,
+                      bytes,
+                      used)) &&
+         (d_tests_world_reopen(_world)) )
+    {
+        const size_t count = d_git_repo_index_count(_world->repo);
+
+        d_tests_is((_want) ? d_git_repo_problem(_world->repo) : "",
+                   (_want) ? _want : "",
+                   _what);
+        d_tests_count_is(count,
+                         (_want) ? D_GIT_REPO_NONE : 1u,
+                         _what);
+    }
+
+    return;
+}
+
+/**
+ * @brief Indexes written here, one sound; and refused, one that says it has
+ *        more entries than it has room for, and one whose extension runs past
+ *        its end.
+ *
+ * @param[in] _directory  the directory the repository goes beneath.
+ */
+static
+void
+d_tests_indexes(
+    const char* _directory
+)
+{
+    struct dj_tests_world world = {0};
+
+    // the repository
+    if (!d_tests_world_make(&world,
+                            _directory,
+                            "indexes",
+                            "[core]\n\trepositoryformatversion = 0\n"))
+    {
+        return;
+    }
+
+    d_tests_index_damaged(&world,
+                          1u,
+                          4u,
+                          NULL,
+                          "an index with an extension read");
+    d_tests_index_damaged(&world,
+                          0xFFFFFFFFu,
+                          4u,
+                          "bad index entry",
+                          "an index of more entries than it holds refused");
+    d_tests_index_damaged(&world,
+                          1u,
+                          0xFFFFFFF8u,
+                          "index extension runs past the index",
+                          "an extension past the index's end refused");
+    d_git_repo_free(world.repo);
+
+    return;
+}
+
+/**
+ * @brief A person's time: the last that 64 bits hold, and the next, which reads
+ *        as 0, as git reads it.
+ *
+ * @param[in] _world  the repository the checks build.
+ */
+static
+void
+d_tests_times(
+    const struct dj_tests_world* _world
+)
+{
+    char                 text[]  =
+        "tree e69de29bb2d1d6434b8b29ae775ad8c2e48c5391\n"
+        "author A <a@b> 9223372036854775807 +0000\n"
+        "committer C <c@d> 9223372036854775808 +0000\n\nm\n";
+    struct dj_git_object object  = {0};
+    struct dj_git_commit commit  = {0};
+
+    object.type = D_GIT_OBJECT_COMMIT;
+    object.data = (uint8_t*)text;
+    object.size = strlen(text);
+
+    // the commit, whose times they are
+    if (d_git_repo_parse_commit(_world->repo,
+                                &object,
+                                &commit))
+    {
+        d_tests_check(commit.author.time == INT64_MAX,
+                      "the last time 64 bits hold");
+        d_tests_check(commit.committer.time == 0,
+                      "a time past 64 bits is 0");
+        d_git_commit_release(&commit);
+    }
+    else
+    {
+        d_tests_check(false,
+                      "a commit of a time past 64 bits is read");
+    }
+
+    return;
+}
+
 /**
  * @brief A repository of each hash built beneath a directory, and read.
  *
@@ -4343,6 +4849,9 @@ d_tests_repository(
     d_tests_hashing(&sha1,
                     &sha256);
     d_tests_inflating(&sha1);
+    d_tests_times(&sha1);
+    d_tests_packs(_directory);
+    d_tests_indexes(_directory);
 
     // the history, and what is read of it
     if (d_tests_history_make(&sha1,

@@ -112,12 +112,12 @@ TABLE OF CONTENTS
 #include "./discrete_interval.hpp"         // discrete_interval
 // re_std
 // re_std::int8_t ... uint64_t
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"
+#include <re_std/cpp/cstdint/cstdint.hpp>
 // integral_
-#include "../../../../../re_std/cpp/type_traits/integral_constant.hpp"
+#include <re_std/cpp/type_traits/integral_constant.hpp>
                                                               // constant
 // is_same
-#include "../../../../../re_std/cpp/type_traits/is_same.hpp"
+#include <re_std/cpp/type_traits/is_same.hpp>
 
 NS_DJINTERP
 NS_MATH

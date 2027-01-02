@@ -123,7 +123,7 @@ TABLE OF CONTENTS
 #include "../../../functional/predicate.hpp"  // predicate_and / all_of / ...
 #include "../../../functional/pipeline.hpp"   // DFunctionPipeline<T>
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint64_t
 
 
 NS_DJINTERP

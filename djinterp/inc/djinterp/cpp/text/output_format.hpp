@@ -74,7 +74,7 @@ TABLE OF CONTENTS
                                              // d_ostream_vprintf
 #include "../util/output/output_stream.hpp"  // DOutputStream
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // int32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // int32_t
 
 
 NS_DJINTERP

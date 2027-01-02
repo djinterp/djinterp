@@ -94,8 +94,8 @@ TABLE OF CONTENTS
 #include "../db_common.h"            // D_DB_VENDOR_FLAGS, dj_db_rows
 #include "./mongodb_common.h"        // dj_mongodb, the layer's results
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: the floor;
-                                                      // int64_t
+#include <re_std/c/cstdint/dstdint.h>  // INT64_MAX: the floor;
+                                       // int64_t
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h

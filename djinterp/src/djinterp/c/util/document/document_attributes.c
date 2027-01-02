@@ -17,7 +17,7 @@
 #include <stdlib.h>  // malloc, realloc, free
 #include <string.h>  // memcpy, memset, strcmp, strlen
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, SIZE_MAX
 
 
 //==============================================================================

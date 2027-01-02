@@ -121,7 +121,7 @@ TABLE OF CONTENTS
 #include "./reducer.h"            // bool, dj_reducer, dj_reducing_state
 #include "./functor.h"            // bool, D_STATIC_ASSERT
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
+#include <re_std/c/cstdint/dstdint.h>  // RE_STD_HAS_INT64: its floor
 
 
 D_EXTERN_C_BEGIN

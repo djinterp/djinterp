@@ -125,8 +125,8 @@ TABLE OF CONTENTS
 #include "../diagnostic.h"             // dj_parse_span, the sink
 #include "../source/source_reader.h"   // dj_source
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t,
-                                                      // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, uint16_t,
+                                       // uint32_t
 
 
 D_EXTERN_C_BEGIN

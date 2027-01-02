@@ -94,7 +94,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"   // framework root
 #include "./output_stream.hpp"  // DOutputStream, struct dj_ostream
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // int32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // int32_t
 
 
 NS_DJINTERP

@@ -76,7 +76,7 @@ TABLE OF CONTENTS
                                         // has_name_method, has_node_type
 #include "../../meta/type_traits.hpp"   // nonesuch
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint8_t
 
 
 NS_DJINTERP

@@ -1,0 +1,117 @@
+/*******************************************************************************
+* re_std [bit]                                                               bit
+*
+* <bit> umbrella header:
+*   Aggregates the granular per-symbol headers under
+* /include/re_std/cpp/bit/. Mirrors the standard <bit> convenience header
+* and adds no symbols of its own.
+*
+*   THE CONSTRAINT IS THE SUBTLE PART:
+*   Every counting, rotating and power-of-two function here is restricted
+* to the UNSIGNED INTEGER TYPES - and that set deliberately excludes
+* bool, char, char8_t, char16_t, char32_t and wchar_t, several of which
+* are unsigned on common platforms. bit_internal.hpp spells the set out
+* rather than deriving it from is_unsigned, because a trait-derived test
+* would admit bool and char and would do so platform-dependently.
+*
+*   byteswap is the exception: it takes any integral type, signed and
+* character types included.
+*
+* HOW TO USE
+* ----------
+*   Include this header for the whole of re_std's <bit>, or one of the headers
+* it includes for a part.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it. The language level config.hpp finds
+* chooses what it declares.
+*
+*
+* requires:  C++11 <--> C++26
+* path:      /include/re_std/cpp/bit/bit
+* link(s):   TBA
+* SPDX-License-Identifier: MIT
+* author(s): TBA                                             created: 2026.08.25
+*                                                            revised: 2026.12.21
+*******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  BYTE ORDER
+    ----------
+2.  BIT_CAST
+    --------
+3.  COUNTING
+    --------
+4.  POWER-OF-TWO QUERIES
+    --------------------
+5.  ROTATION
+    --------
+6.  BYTESWAP
+    --------
+*/
+
+#ifndef RE_STD_BIT
+#define RE_STD_BIT 1
+
+// re_std
+#include "../../config.hpp"  // RE_STD_* configuration
+
+
+//==============================================================================
+// 1.  BYTE ORDER
+//==============================================================================
+
+#include "./endian.hpp"
+
+
+//==============================================================================
+// 2.  BIT_CAST
+//==============================================================================
+
+#include "./bit_cast.hpp"
+
+
+//==============================================================================
+// 3.  COUNTING
+//==============================================================================
+
+#include "./bit_width.hpp"
+#include "./countl_zero.hpp"
+#include "./countl_one.hpp"
+#include "./countr_zero.hpp"
+#include "./countr_one.hpp"
+#include "./popcount.hpp"
+
+
+//==============================================================================
+// 4.  POWER-OF-TWO QUERIES
+//==============================================================================
+
+#include "./has_single_bit.hpp"
+#include "./bit_floor.hpp"
+#include "./bit_ceil.hpp"
+
+
+//==============================================================================
+// 5.  ROTATION
+//==============================================================================
+
+#include "./rotl.hpp"
+#include "./rotr.hpp"
+
+
+//==============================================================================
+// 6.  BYTESWAP
+//==============================================================================
+
+#include "./byteswap.hpp"
+
+
+#endif  // RE_STD_BIT

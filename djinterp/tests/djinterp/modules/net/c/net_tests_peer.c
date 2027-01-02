@@ -21,7 +21,7 @@
 #include <stdlib.h>   // calloc, free
 #include <string.h>   // memcmp, memcpy, memmove, strlen
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // SIZE_MAX, uint32_t
 
 
 // the scripted peer

@@ -20,7 +20,7 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_REQUIRE
 #include "../../../../../inc/djinterp/c/util/timer/timer.h"  // dj_timer_ns64
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t
 
 
 // D_INTERNAL_TESTS_ZERO

@@ -28,7 +28,7 @@
 #include "../../../../../inc/djinterp/c/djinterp.h"          // framework root
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_sink
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint64_t
 
 #if !RE_STD_HAS_INT64
     #error "ostream.c needs a 64-bit integer type; every C99 build has one"

@@ -103,8 +103,8 @@ TABLE OF CONTENTS
 #include "./dgit_repo_options.h"  // dj_git_log_options, dj_git_status_options
 #include "./dgit_text.h"          // dj_git_text_values, dj_git_buffer
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
-                                                      // int64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, uint32_t,
+                                       // int64_t
 
 
 //==============================================================================

@@ -25,7 +25,7 @@
 #include "../../../../../inc/djinterp/modules/parse/cpp/machine.hpp"      // DOpSet, DMachine
 #include "../../../../../inc/djinterp/modules/parsegen/cpp/registry.hpp"  // the registry's face
 // re_std
-#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t
 
 // tests
 #include "../../parse/c/tests_text.h"  // d_tests_parse_text_has

@@ -19,7 +19,7 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/util/document/document_attributes.h"  // dj_doc_attributes
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 //==============================================================================

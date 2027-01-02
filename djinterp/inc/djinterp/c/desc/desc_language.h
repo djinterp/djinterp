@@ -71,7 +71,7 @@ TABLE OF CONTENTS
 #include "./desc_lexicon.h"    // dj_desc_entry
 #include "./desc_term.h"       // dj_desc_number
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, uint16_t
 
 
 D_EXTERN_C_BEGIN

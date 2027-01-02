@@ -123,7 +123,7 @@ TABLE OF CONTENTS
 #include "./event_common.hpp"                        // verdict, traits
 #include "../../config/c/event/cfg_event_handler.h"  // the guard's knobs
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint64_t
 
 
 NS_DJINTERP

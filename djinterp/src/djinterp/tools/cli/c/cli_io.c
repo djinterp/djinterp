@@ -48,7 +48,7 @@
 #include "../../../../../inc/djinterp/config/c/filesys/cfg_file_io.h"  // D_CFG_FILE_READ_NUL_TERMINATE, D_INTERNAL_FILE_WRITE_MODE
 #include "./cli_internal.h"  // the system's answers
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

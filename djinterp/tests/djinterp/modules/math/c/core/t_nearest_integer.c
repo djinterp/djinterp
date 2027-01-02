@@ -22,6 +22,7 @@
 * where dj_math_umax has 32 bits, builds it too.
 *
 *   Build (from the repo root), at any language level from C99:
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
 *        tests/djinterp/modules/math/c/core/t_nearest_integer.c                     \
 *        -o t_nearest_integer -lm
@@ -42,7 +43,7 @@
 // unit under test
 #include "../../../../../../inc/djinterp/modules/math/c/core/nearest_integer.h"
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 // the C library's functions, called through volatile pointers, so that no
 // compiler substitutes its own evaluation, or folds a call into a constant

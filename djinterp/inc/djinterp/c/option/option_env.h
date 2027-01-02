@@ -187,9 +187,9 @@ TABLE OF CONTENTS
 #include "../../config/c/option/cfg_option_env.h"  // the import's report,
                                                    // the threads' lock
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: the floor;
-                                                // int64_t, uint32_t, int32_t,
-                                                // INT64_MIN, INT64_MAX
+#include <re_std/c/cstdint/dstdint.h>  // RE_STD_HAS_INT64: the floor;
+                                       // int64_t, uint32_t, int32_t,
+                                       // INT64_MIN, INT64_MAX
 
 #if RE_STD_HAS_INT64
 

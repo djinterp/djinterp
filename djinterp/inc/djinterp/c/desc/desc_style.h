@@ -76,7 +76,7 @@ TABLE OF CONTENTS
 #include "./desc_term.h"                           // dj_desc_number
 #include "../../config/c/desc/cfg_desc_session.h"  // D_CFG_DESC_*
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // int64_t, uint8_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, uint8_t, uint32_t
 
 
 D_EXTERN_C_BEGIN

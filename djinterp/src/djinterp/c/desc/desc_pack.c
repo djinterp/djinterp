@@ -30,8 +30,8 @@
 #include "../../../../inc/djinterp/modules/parsegen/c/grammar.h"  // grammars
 #include "../../../../inc/djinterp/modules/parsegen/c/lr.h"       // names
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
-                                                       // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, uint32_t,
+                                       // uint64_t
 
 
 //==============================================================================

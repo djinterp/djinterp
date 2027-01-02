@@ -123,8 +123,8 @@ TABLE OF CONTENTS
 #include "../../meta/type_utility.hpp"  // void_t
 #include "../../meta/type_traits.hpp"   // D_VOID_T, through trait_detect.hpp
 // re_std
-#include "../../../../re_std/cpp/any/any.hpp"  // re_std::any, the
-                                               // type-erased memento
+#include <re_std/cpp/any/any.hpp>  // re_std::any, the
+                                   // type-erased memento
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std

@@ -74,7 +74,7 @@ TABLE OF CONTENTS
 #include "../../../../env/c/env_long_long.h"  // D_ENV_HAS_LONG_LONG
 #include "./test_thread.h"                    // dj_test_thread
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint64_t, int64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t, int64_t
 
 
 D_EXTERN_C_BEGIN

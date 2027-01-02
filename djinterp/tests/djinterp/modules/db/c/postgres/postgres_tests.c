@@ -30,6 +30,7 @@
 * (build/cmake/config/testing/djinterp/modules/db/c/postgres/), with DTest's C
 * face (src/djinterp/modules/test/c/test_suite.c), db_*.c and the layer's
 * sources, and -Iinc -Itests/djinterp/modules/db/c/postgres, against libpq.
+* re_std's include folder is on CPATH, as scripts/ci/re_std_env.sh puts it.
 *
 *
 * requires:  C17
@@ -94,7 +95,7 @@
 #include "../../../../../../inc/djinterp/modules/db/c/postgres/postgres.h"  // under test
 #include "../../../../../../inc/djinterp/modules/db/env/postgres/env_postgres.h" // libpq
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, INT64_MAX
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, INT64_MAX
 
 
 //==============================================================================

@@ -86,9 +86,9 @@ TABLE OF CONTENTS
 #include "../db_internal.h"                             // builders,
                                                         // the formatter
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t,
-                                                             // int32_t,
-                                                             // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t,
+                                       // int32_t,
+                                       // uint32_t
 
 #if (D_INTERNAL_MONGODB == 1)
 

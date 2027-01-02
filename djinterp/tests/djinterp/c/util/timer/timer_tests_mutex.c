@@ -21,7 +21,7 @@
 #include "../../../../../inc/djinterp/c/util/timer/timer_mutex.h"  // d_timer_mutex_us32_init
 #include "../../../../../inc/djinterp/c/sync/dmutex.h"  // dj_thread_result_t
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t
 // std
 #include <string.h>  // memset
 

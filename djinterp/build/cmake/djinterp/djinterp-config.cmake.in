@@ -6,6 +6,12 @@
 # =============================================================================
 include(CMakeFindDependencyMacro)
 
+# re_std, whose headers djinterp's include: where find_package looks, and
+# beside this install, which may have been found by its folder alone
+list(APPEND CMAKE_PREFIX_PATH "@_djinterp_package_prefix@")
+find_dependency(re_std @DJINTERP_RE_STD_VERSION@ CONFIG)
+list(POP_BACK CMAKE_PREFIX_PATH)
+
 find_dependency(Threads)
 if ("@ZLIB_FOUND@")
     find_dependency(ZLIB)

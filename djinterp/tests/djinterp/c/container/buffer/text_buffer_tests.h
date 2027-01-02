@@ -31,7 +31,7 @@
 #include "../../../../../inc/djinterp/c/string_fn.h"  // d_strcasecmp (the suite's)
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
+#include <re_std/c/cstdint/dstdint.h>  // fixed-width integers
 
 
 // I. creation function tests

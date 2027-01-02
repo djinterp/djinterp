@@ -61,7 +61,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../../c/djinterp.h"  // framework root
 // re_std
-#include "../../../../../../re_std/c/cstdint/dstdint.h"  // int64_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t
 
 
 D_EXTERN_C_BEGIN

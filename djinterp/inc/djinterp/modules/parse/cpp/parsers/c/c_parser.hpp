@@ -59,7 +59,7 @@
 #include "../../parse_context.hpp"                       // DParseContext
 #include "../cpp/clang_util.hpp"  // cx_to_string and the libclang helpers
 // re_std
-#include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // fixed-width integers
+#include <re_std/cpp/cstdint/cstdint.hpp>  // fixed-width integers
 
 
 NS_DJINTERP

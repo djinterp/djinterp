@@ -69,7 +69,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.h"  // framework root
 #include "./ostream.h"       // struct dj_ostream
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 D_EXTERN_C_BEGIN

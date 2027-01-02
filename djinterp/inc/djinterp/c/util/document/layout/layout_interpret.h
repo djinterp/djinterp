@@ -95,7 +95,7 @@ TABLE OF CONTENTS
 #include "../document_renderer.h"    // dj_doc_renderer
 #include "./layout.h"                // dj_layout_node, dj_layout_atom
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint32_t
 
 
 D_EXTERN_C_BEGIN

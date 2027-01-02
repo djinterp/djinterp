@@ -27,7 +27,7 @@
                                                            // D_OPTION_ENV_ID
 #include "../../../../inc/djinterp/tools/dawk/dinterp.h"  // d_awk_interp_set_variable
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 // dj_internal_awk_frame_names

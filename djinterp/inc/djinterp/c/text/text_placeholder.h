@@ -59,7 +59,7 @@ TABLE OF CONTENTS
 #include "../djinterp.h"  // framework root
 #include "../dstring.h"   // dj_string
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 D_EXTERN_C_BEGIN

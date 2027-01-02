@@ -30,9 +30,9 @@
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_type.h"  // dj_arg_type, d_arg_parse_bool
 #include "./arg_internal.h"  // failures, lists, spans
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t,
-                                                                // INT64_MIN,
-                                                                // INT64_MAX
+#include <re_std/c/cstdint/dstdint.h>  // intmax_t,
+                                       // INT64_MIN,
+                                       // INT64_MAX
 
 
 //==============================================================================

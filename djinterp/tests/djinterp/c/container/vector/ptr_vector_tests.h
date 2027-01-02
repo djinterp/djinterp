@@ -26,7 +26,7 @@
 #include "../../../../../inc/djinterp/c/container/vector/ptr_vector.h"  // dj_ptr_vector (the suite's)
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"      // DTest's C face
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
+#include <re_std/c/cstdint/dstdint.h>  // fixed-width integers
 
 
 //==============================================================================

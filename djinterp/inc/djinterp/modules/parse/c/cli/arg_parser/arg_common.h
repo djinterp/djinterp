@@ -152,7 +152,7 @@ TABLE OF CONTENTS
 #include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"  // knobs
 #include "../../../../../env/c/env_vendor_attributes.h"       // D_FORMAT_PRINTF
 // re_std
-#include "../../../../../../re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 // D_ARG_PARSER_API

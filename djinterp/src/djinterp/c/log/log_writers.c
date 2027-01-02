@@ -478,6 +478,68 @@ d_log_write_time(
 #if (D_CFG_LOG_FORMATS & 0x1)
 
 /**
+ * @brief Writes a record's body in its line: each control character as JSON
+ *        escapes it, "\n" or "\u001b", so that no text a fact brought ends
+ *        the line or reaches a terminal as a command.
+ *
+ * @param[in,out] _os    the stream.
+ * @param[in]     _body  the body.
+ * @param[in]     _size  its length in bytes.
+ */
+static
+void
+d_internal_log_text_body(
+    struct dj_ostream* _os,
+    const char*        _body,
+    size_t             _size
+)
+{
+    static const char hex[] = "0123456789abcdef";
+    size_t            start = 0u;
+
+    // what stands between two control characters goes as it is
+    for (size_t i = 0u; i < _size; ++i)
+    {
+        const unsigned char c         = (unsigned char)_body[i];
+        char                escape[6] = { '\\', 'u', '0', '0', '0', '0' };
+        size_t              size      = 2u;
+
+        if ( (c >= 0x20u) &&
+             (c != 0x7Fu) )
+        {
+            continue;
+        }
+
+        switch (c)
+        {
+            case '\n': escape[1] = 'n';  break;
+            case '\r': escape[1] = 'r';  break;
+            case '\t': escape[1] = 't';  break;
+            default:
+                escape[4] = hex[c >> 4];
+                escape[5] = hex[c & 0x0Fu];
+                size      = 6u;
+
+                break;
+        }
+
+        (void)d_ostream_write(_os,
+                              _body + start,
+                              i - start);
+        (void)d_ostream_write(_os,
+                              escape,
+                              size);
+        start = i + 1u;
+    }
+
+    (void)d_ostream_write(_os,
+                          _body + start,
+                          _size - start);
+
+    return;
+}
+
+/**
  * @brief Writes a record as one line of text: time level code: body key=value
  *        ...
  *
@@ -516,9 +578,9 @@ d_internal_log_text_record(
         (void)d_ostream_write(_os,
                               ": ",
                               2u);
-        (void)d_ostream_write(_os,
-                              _entry->body,
-                              _entry->body_size);
+        d_internal_log_text_body(_os,
+                                 _entry->body,
+                                 _entry->body_size);
     }
 
     // the facts follow, when there are any

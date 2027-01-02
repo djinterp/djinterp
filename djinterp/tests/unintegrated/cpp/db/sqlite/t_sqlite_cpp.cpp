@@ -30,7 +30,7 @@
 // djinterp
 #include "../../../../../inc/djinterp/modules/db/c/sqlite/sqlite.h"  // unit under test
 // re_std
-#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t,
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int64_t,
                                                          // INT64_MAX
 
 #if defined(INT64_MAX)

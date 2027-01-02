@@ -56,8 +56,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "./file_tree_common.hpp"  // DFileNodeId, DFileType
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t,
-                                                          // uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t,
+                                           // uint64_t
 
 #if D_FILESYS_ENABLE_APPLE
 

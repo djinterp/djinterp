@@ -23,7 +23,7 @@
 #include "../../../../../inc/djinterp/c/sync/datomic.h"  // dj_atomic_uint32
 #include "../../../../../inc/djinterp/c/util/counter/counter.h"  // d_counter_ref_is_valid
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, INT8_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, INT8_MAX
 
 
 // D_INTERNAL_TESTS_UMAX

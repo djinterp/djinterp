@@ -109,7 +109,7 @@ TABLE OF CONTENTS
 #include "./archive_common.h"      // the kernel this is notation over
 #include "../compress/compress.h"  // D_PACK_OK / D_PACK_TRY / D_CODEC
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, int64_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, int64_t, uint32_t
 
 
 //==============================================================================

@@ -57,7 +57,7 @@
 # path:      /scripts/ci/check_math_tests.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-#                                                            revised: 2026.12.05
+#                                                            revised: 2026.12.28
 #*******************************************************************************
 set -u
 export LC_ALL=C
@@ -65,6 +65,11 @@ export LC_ALL=C
 here="$(pwd)"
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root" || exit 2
+
+# re_std's headers, which djinterp's include: the checkout RE_STD_ROOT names,
+# or the pinned copy
+# shellcheck source=/dev/null
+source "$root/scripts/ci/re_std_env.sh"
 
 tier="smoke"
 save=""

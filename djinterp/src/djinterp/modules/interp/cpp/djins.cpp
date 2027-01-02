@@ -34,7 +34,7 @@
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_sink
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the kit's parser
 // re_std
-#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // uint32_t
 
 
 NS_DJINTERP

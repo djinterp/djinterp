@@ -106,7 +106,7 @@ TABLE OF CONTENTS
 #include "./document_attributes.h"        // dj_doc_attributes
 #include "./document_renderer.h"          // dj_doc_renderer
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 D_EXTERN_C_BEGIN

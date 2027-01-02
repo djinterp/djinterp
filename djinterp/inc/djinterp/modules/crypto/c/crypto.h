@@ -121,7 +121,7 @@ TABLE OF CONTENTS
 #include "./sha2.h"                  // dj_crypto_sha256, dj_crypto_sha512
 #include "../env/env_crypto.h"       // D_ENV_CRYPTO_*
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

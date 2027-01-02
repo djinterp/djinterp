@@ -18,7 +18,7 @@
 #include <stdlib.h>  // realloc, free
 #include <string.h>  // memcpy, memset
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 //==============================================================================

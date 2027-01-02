@@ -208,7 +208,7 @@ TABLE OF CONTENTS
                                                 // dj_arg_option_defaults
 #include "./arg_type.h"                         // dj_arg_type
 // re_std
-#include "../../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, intmax_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, intmax_t
 
 
 //==============================================================================

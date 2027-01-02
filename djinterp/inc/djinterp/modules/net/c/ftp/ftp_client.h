@@ -122,7 +122,7 @@ TABLE OF CONTENTS
 #include "./ftp_security.h"              // dj_ftp_protection
 #include "../../config/c/cfg_net.h"      // D_INTERNAL_NET_REQUIRE_BACKENDS
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint16_t, uint32_t
 
 
 // 64-bit floor: this header needs a 64-bit integer type, and compiles to

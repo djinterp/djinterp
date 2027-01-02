@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/tools/ui/colormap.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_COLORMAP_HPP
@@ -165,25 +165,29 @@ struct DColormap
      *        out.
      *
      * @return the colormap.
+     *
+     * Its stops are worked out in OKLCH, to two decimals: from one to the next
+     * the lightness falls by 0.13, from 0.96, and the hue turns by 19 degrees,
+     * from 102; the chroma is near the most that a display holds there.
      */
     D_NODISCARD static
     DColormap yellow_orange_red()
     {
-        return DColormap{ { { 0.00, DRgb(1.000f,
-                                         1.000f,
-                                         0.698f) },
-                            { 0.25, DRgb(0.996f,
-                                         0.800f,
-                                         0.361f) },
-                            { 0.50, DRgb(0.992f,
-                                         0.553f,
-                                         0.235f) },
-                            { 0.75, DRgb(0.941f,
-                                         0.231f,
-                                         0.125f) },
-                            { 1.00, DRgb(0.741f,
-                                         0.000f,
-                                         0.149f) } } };
+        return DColormap{ { { 0.00, DRgb(0.98f,
+                                         0.96f,
+                                         0.74f) },
+                            { 0.25, DRgb(0.96f,
+                                         0.74f,
+                                         0.28f) },
+                            { 0.50, DRgb(0.87f,
+                                         0.53f,
+                                         0.12f) },
+                            { 0.75, DRgb(0.75f,
+                                         0.32f,
+                                         0.05f) },
+                            { 1.00, DRgb(0.61f,
+                                         0.06f,
+                                         0.09f) } } };
     }
 
     /**

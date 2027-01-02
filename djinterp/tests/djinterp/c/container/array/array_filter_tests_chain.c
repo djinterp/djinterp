@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/array/array_filter_tests_chain.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp
 #include "./array_filter_tests.h"  // d_tests_array_filter_apply_chain
@@ -27,6 +27,8 @@ d_tests_array_filter_apply_chain
   - NULL chain is handled safely
   - NULL elements is handled safely
   - Chain with where produces correct filtered subset
+  - Chain with the one index of d_filter_at gives that element, and one with an
+    empty list of indices gives none, as d_filter_apply_chain has it
 */
 bool
 d_tests_array_filter_apply_chain(
@@ -178,6 +180,53 @@ d_tests_array_filter_apply_chain(
 
     d_contiguous_filter_result_free(&res);
     d_filter_chain_free(chain);
+
+    // the one index of d_filter_at, which no list holds
+    {
+        struct dj_filter_operation* op = d_filter_at(3);
+
+        chain = d_filter_chain_new();
+        d_filter_chain_add(chain,
+                           op);
+        free(op);
+        res = d_contiguous_filter_apply_chain(data,
+                                              D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                              sizeof(int),
+                                              chain);
+
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "chain_at",
+                      ( (res.status == D_FILTER_RESULT_SUCCESS)  &&
+                        (res.count == 1)                         &&
+                        (((int*)res.data)[0] == 3) ),
+                      "Chain with at(3) should produce that element");
+
+        d_contiguous_filter_result_free(&res);
+        d_filter_chain_free(chain);
+
+        // an empty list
+        op    = d_filter_at_indices(NULL,
+                                    0);
+        chain = d_filter_chain_new();
+        d_filter_chain_add(chain,
+                           op);
+        free(op);
+        res = d_contiguous_filter_apply_chain(data,
+                                              D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                              sizeof(int),
+                                              chain);
+
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "chain_no_indices",
+                      ( (res.status == D_FILTER_RESULT_EMPTY) &&
+                        (res.count == 0) ),
+                      "Chain with an empty list should select nothing");
+
+        d_contiguous_filter_result_free(&res);
+        d_filter_chain_free(chain);
+    }
 
     return result;
 }

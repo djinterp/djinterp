@@ -43,7 +43,7 @@ TABLE OF CONTENTS
 #include "../../../../../inc/djinterp/modules/crypto/c/crypto.h"     // dj_crypto
 #include "../../../../../inc/djinterp/modules/dynload/c/dynload.h"   // statuses
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

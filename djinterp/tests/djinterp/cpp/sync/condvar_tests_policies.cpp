@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/sync/condvar_tests_policies.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // djinterp [test]                         condvar_tests_policies.cpp
 //   Section IV (f): every lock policy, end to end - and the C++20 stop_token.
@@ -114,7 +114,7 @@ namespace
 
 #endif  // C++14
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_ENV_CPP_FEATURE_STL_JTHREAD
 
     // stop_token_worker
     //   function: a waiter that can be released two ways - by the condition
@@ -141,7 +141,7 @@ namespace
         return;
     }
 
-#endif  // C++20
+#endif  // D_ENV_CPP_FEATURE_STL_JTHREAD
 }
 
 /*
@@ -433,7 +433,7 @@ tests_the_stop_token_wait_returns_the_predicate
 */
 bool tests_the_stop_token_wait_returns_the_predicate()
 {
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_ENV_CPP_FEATURE_STL_JTHREAD
     timed_channel     ch;
     std::stop_source  source;
     std::atomic<bool> result(true);   // pessimistic: the test must clear it
@@ -454,7 +454,7 @@ bool tests_the_stop_token_wait_returns_the_predicate()
              woke              &&
              (!result.load()) );
 #else
-    // std::stop_token is C++20; DPortableCondvar's overload is gated with it
+    // DPortableCondvar's overload is there where std::stop_token is
     return true;
 #endif
 }
@@ -471,7 +471,7 @@ tests_the_stop_token_wait_returns_true_when_satisfied
 */
 bool tests_the_stop_token_wait_returns_true_when_satisfied()
 {
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_ENV_CPP_FEATURE_STL_JTHREAD
     timed_channel     ch;
     std::stop_source  source;
     std::atomic<bool> result(false);
@@ -514,7 +514,7 @@ tests_the_stop_token_wait_returns_at_once_if_already_stopped
 */
 bool tests_the_stop_token_wait_returns_at_once_if_already_stopped()
 {
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_ENV_CPP_FEATURE_STL_JTHREAD
     timed_channel     ch;
     std::stop_source  source;
     std::atomic<bool> result(true);

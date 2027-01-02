@@ -45,7 +45,7 @@
 #include "../../tests_section.h"  // dj_tests_section
 #include "./arg_tests_support.h"  // runs, steps, escaping
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 #if (D_INTERNAL_ARG_PARSER_COMPLETION == 1)
 

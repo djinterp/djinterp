@@ -27,7 +27,7 @@
 #include "../../../../../inc/djinterp/c/event/event_common.h"  // D_EVENT_OK
 #include "../../../../../inc/djinterp/c/event/event_handler_common.h"  // dj_event_step
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, INT64_MIN
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t, INT64_MIN
 
 
 // D_TESTS_TIMER_KEY_OPEN

@@ -125,7 +125,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.h"  // framework root
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int8_t to uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // int8_t to uint64_t
 
 
 D_EXTERN_C_BEGIN

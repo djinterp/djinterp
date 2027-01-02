@@ -1,0 +1,45 @@
+/*******************************************************************************
+* re_std [typeindex]                                                   typeindex
+*
+* umbrella header for <typeindex>:
+*   Pulls in the re_std::type_index class. Include this for the std::
+* <typeindex>-equivalent surface.
+*
+*   Contents:
+*     re_std/typeindex/type_index.hpp   - type_index (C++11; op<=> C++20+)
+*     re_std/typeindex/type_index_hash.hpp  - hash<type_index>
+*
+*   Requires RTTI / <typeinfo>: the class is gated on
+* RE_STD_HAS_RTTI and is absent where that is unavailable.
+*
+* HOW TO USE
+* ----------
+*   Include this header for the whole of re_std's <typeindex>, or one of the
+* headers it includes for a part.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it. Without RTTI (RE_STD_HAS_RTTI, in
+* config.hpp) it is empty.
+*
+*
+* requires:  C++11 <--> C++26
+* path:      /include/re_std/cpp/typeindex/typeindex
+* link(s):   TBA
+* SPDX-License-Identifier: MIT
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
+*                                                            revised: 2026.12.22
+*******************************************************************************/
+
+#ifndef RE_STD_TYPEINDEX
+#define RE_STD_TYPEINDEX 1
+
+#include "./type_index.hpp"
+#include "./type_index_hash.hpp"
+
+
+#endif  // RE_STD_TYPEINDEX

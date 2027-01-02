@@ -40,8 +40,8 @@
 #include <string.h>  // memchr, memcmp, memcpy, memset, strchr, strcmp,
                      // strlen
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t,
-                                                       // uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, uint16_t,
+                                       // uint32_t, uint64_t
 
 
 //==============================================================================

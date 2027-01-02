@@ -56,7 +56,7 @@
 #include "./colormap.hpp"  // DColormap
 #include "./types.hpp"     // DScalar, DRgba, enums
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t
 
 
 NS_DJINTERP

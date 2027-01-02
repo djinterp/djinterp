@@ -104,7 +104,7 @@ TABLE OF CONTENTS
 #include "./producer.h"           // bool, dj_producer, D_STATIC_ASSERT
 #include "./semigroup.h"          // dj_semigroup, D_STATIC_ASSERT
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // fixed-width types, for users
+#include <re_std/c/cstdint/dstdint.h>  // fixed-width types, for users
 
 
 D_EXTERN_C_BEGIN

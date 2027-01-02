@@ -2,6 +2,10 @@
 # negative.sh ROOT [CXX] [STD...]: case 0 must compile, each other case must
 # not, at each standard; prints one line per build and exits 1 on a surprise.
 R=${1:?usage: negative.sh ROOT [CXX] [STD...]}
+# re_std's headers, which djinterp's include: the checkout RE_STD_ROOT names,
+# or the pinned copy
+RE_STD_ROOT=$(python3 -I "$R/scripts/ci/re_std_root.py") || exit 2
+export RE_STD_ROOT CPATH="$RE_STD_ROOT/include${CPATH:+:$CPATH}"
 CXX=${2:-g++}
 shift 2 2>/dev/null
 STDS=${*:-c++98 c++11 c++17 c++20}

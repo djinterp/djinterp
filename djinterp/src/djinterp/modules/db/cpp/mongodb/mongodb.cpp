@@ -43,7 +43,7 @@
 #include "../../../../../../inc/djinterp/modules/db/cpp/db_failure.hpp"  // DFailure, DResult
 #include "../../../../../../inc/djinterp/modules/db/cpp/database_statement.hpp"  // DFailureKind, DBufferedResultSet
 // re_std
-#include "../../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int64_t
 
 
 NS_DJINTERP

@@ -55,7 +55,7 @@ TABLE OF CONTENTS
 #include "./test_stress_options.h"   // dj_test_stress_op_fn
 #include "./test_thread.h"           // dj_test_context_fn, dj_test_predicate_fn
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t
 
 
 D_EXTERN_C_BEGIN

@@ -32,7 +32,7 @@
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the parser
 #include "./arg_tests_files.h"  // scratch directories, for a case's files
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uintmax_t
+#include <re_std/c/cstdint/dstdint.h>  // uintmax_t
 
 
 //==============================================================================

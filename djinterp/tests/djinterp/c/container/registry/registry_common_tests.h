@@ -24,7 +24,7 @@
 #include "../../../../../inc/djinterp/c/container/registry/registry_common.h"  // dj_registry_schema_row (the suite's)
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"             // DTest's C face
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
+#include <re_std/c/cstdint/dstdint.h>  // fixed-width integers
 
 
 //==============================================================================

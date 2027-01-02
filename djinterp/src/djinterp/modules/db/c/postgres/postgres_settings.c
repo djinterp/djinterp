@@ -35,7 +35,7 @@
 #include "../../../../../../inc/djinterp/modules/db/config/c/postgres/cfg_postgres_common.h"  // D_INTERNAL_POSTGRES
 #include "./postgres_internal.h"  // libpq-fe.h, the floor, the plumbing
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t
 
 #if (D_INTERNAL_POSTGRES == 1)
 

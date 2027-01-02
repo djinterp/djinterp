@@ -21,7 +21,7 @@
 #include <stdlib.h>  // free
 #include <string.h>  // memcmp, strchr, strcmp, strlen, strncmp
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 // D_TESTS_TEST_SUITE_SEL_DIR

@@ -82,7 +82,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.h"           // framework root
 #include "../../util/sink_common.h"  // dj_pack_sink
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint16_t, uint32_t
 
 
 //==============================================================================

@@ -224,10 +224,10 @@ TABLE OF CONTENTS
 #include "../../config/c/cfg_net.h"          // D_INTERNAL_NET_REQUIRE_BACKENDS
 #include "./imap_options.h"                  // dj_imap_options, D_IMAP_OPTION_*
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t, int64_t,
-                                                      // uint16_t, uint32_t,
-                                                      // uint64_t, UINT32_C,
-                                                      // UINT64_C
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, int64_t,
+                                       // uint16_t, uint32_t,
+                                       // uint64_t, UINT32_C,
+                                       // UINT64_C
 
 
 // 64-bit floor: this header needs a 64-bit integer type, and compiles to

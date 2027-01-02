@@ -23,8 +23,8 @@
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_bytes
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_common.h"  // error codes
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t,
-                                                             // SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t,
+                                       // SIZE_MAX
 
 
 /*

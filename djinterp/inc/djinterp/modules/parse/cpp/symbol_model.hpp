@@ -62,9 +62,9 @@
                                                    // access_specifier
 #include "../../../cpp/container/arena/arena.hpp"  // DNodeArena
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t,
-                                                       // uint16_t, uint8_t,
-                                                       // uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t,
+                                           // uint16_t, uint8_t,
+                                           // uint64_t
 
 
 NS_DJINTERP

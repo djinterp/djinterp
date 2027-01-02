@@ -21,7 +21,7 @@
 #include "../../../../inc/djinterp/cpp/desc/desc_en.hpp"       // english
 #include "../../../../inc/djinterp/cpp/desc/desc_fr.hpp"       // french
 // re_std
-#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // int64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // int64_t
 
 
 using namespace djinterp::desc;

@@ -22,7 +22,7 @@
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul
 #include "../container_internal.h"  // d_internal_container_put
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // SIZE_MAX
 
 
 //==============================================================================

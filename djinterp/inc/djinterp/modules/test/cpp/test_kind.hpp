@@ -115,7 +115,7 @@ TABLE OF CONTENTS
 #include "./test_common.hpp"                   // DTestTypeId
 #include "./test_options.hpp"                  // DTestOptionSet
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint16_t
 
 
 NS_DJINTERP

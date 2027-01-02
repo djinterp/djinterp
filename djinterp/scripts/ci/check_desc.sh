@@ -11,6 +11,10 @@ X=${3:-}
 P=$(cd "$(dirname "$0")/../.." && pwd)
 H="$P/tests/djinterp/c/desc/probe"
 E="$P/tests/djinterp/c/desc/example"
+# re_std's headers, which djinterp's include: the checkout RE_STD_ROOT names,
+# or the pinned copy
+RE_STD_ROOT=$(python3 -I "$P/scripts/ci/re_std_root.py") || exit 2
+export RE_STD_ROOT CPATH="$RE_STD_ROOT/include${CPATH:+:$CPATH}"
 rm -rf "$W" && mkdir -p "$W/new" "$W/old" "$W/out"
 cp -a "$D/." "$W/new/" && cp -a "$P/." "$W/new/"
 [ -n "$X" ] && cp -a "$D/." "$W/old/" && cp -a "$X/baseline/." "$W/old/"

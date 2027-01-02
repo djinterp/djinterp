@@ -18,7 +18,7 @@
 #include "../../../../../inc/djinterp/c/util/document/document_format.h"  // d_doc_format_is_markup
 #include "../../../../../inc/djinterp/c/util/document/table_model_render.h"  // D_DOC_SPAN_*, D_DOC_HEADER_LEVELS_*
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 //==============================================================================

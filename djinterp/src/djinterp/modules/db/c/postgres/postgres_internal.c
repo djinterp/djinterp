@@ -38,7 +38,7 @@
 #include "../../../../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_THREAD_LOCAL
 #include "../db_internal.h"  // buffers, builders, formatting, numbers
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t
 
 #if (D_INTERNAL_POSTGRES == 1)
 

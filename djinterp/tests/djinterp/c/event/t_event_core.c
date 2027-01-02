@@ -12,6 +12,7 @@
 * test, so the harness builds in every configuration.
 *
 *   Build (from the repo root), at any language level from C99:
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     cc -std=c99 -Wall -Wextra -Werror -Iinc                                  \
 *        src/djinterp/c/event/event_common.c                                   \
 *        src/djinterp/c/event/event_handler_common.c                           \
@@ -35,8 +36,8 @@
 // djinterp
 #include "../../../../inc/djinterp/c/event/event_dispatcher_common.h"  // tested
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
-                                                       // SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint32_t,
+                                       // SIZE_MAX
 
 
 static int dj_internal_event_checks   = 0;

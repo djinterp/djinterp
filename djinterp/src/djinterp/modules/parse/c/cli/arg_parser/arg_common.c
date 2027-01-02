@@ -25,7 +25,7 @@
 #include "../../../../../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
 #include "./arg_internal.h"  // d_arg_internal_copy_cstr
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uintptr_t
+#include <re_std/c/cstdint/dstdint.h>  // uintptr_t
 
 
 //==============================================================================

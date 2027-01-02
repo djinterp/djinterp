@@ -34,8 +34,8 @@
 #include "../../../../inc/djinterp/modules/parsegen/c/lower.h"    // BNF
 #include "../../../../inc/djinterp/modules/parsegen/c/lr.h"       // tables
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint8_t,
-                                                       // uint16_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint8_t,
+                                       // uint16_t, uint32_t
 
 
 //==============================================================================

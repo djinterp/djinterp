@@ -279,7 +279,8 @@ $P/build.sh /tmp/desc                           # the talk REPL and both suites
 $P/corpus.sh /tmp/desc --stack --oracle         # every corpus sentence,
                                                 # and step 5's gate
                                                 # (desc_time.c: L19's)
-gcc -std=c99 -I/tmp/desc/inc $P/desc_pack.c $($P/units.sh /tmp/desc) -o desc_pack
+gcc -std=c99 -I/tmp/desc/inc -I/tmp/desc/deps/re_std/include \
+    $P/desc_pack.c $($P/units.sh /tmp/desc) -o desc_pack
 ./desc_pack res/desc/*/*.pack                   # each pack, step 7's gate
 scripts/ci/check_desc.sh &quot;$D&quot;                   # every gate</code></pre>
 <h2 id="documents">Documents</h2>

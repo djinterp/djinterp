@@ -19,7 +19,7 @@
 #include "../../../../../../inc/djinterp/modules/parse/c/lang/cpp/lex_cpp.h"      // d_lex_cpp_dialect, d_lex_cpp_default_level
 #include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // dj_source
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 /*

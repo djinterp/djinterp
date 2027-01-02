@@ -100,7 +100,7 @@ TABLE OF CONTENTS
 // config
 #include "../../../config/cpp/container/array/cfg_array.h"  // the bound
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint64_t
 
 
 NS_DJINTERP

@@ -30,7 +30,7 @@
 #include "../../../../inc/djinterp/modules/jit/c/jit_x86.h"
 #include "./jit_encoding_tests.hpp"  // jit_row, tests_jit_encoding_*
 // re_std
-#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t
 
 
 NS_DJINTERP

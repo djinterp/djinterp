@@ -81,7 +81,7 @@ TABLE OF CONTENTS
 #include "../../config/c/cfg_parse.h"  // D_INTERNAL_PARSE_JSON_HEAP
 #include "./json.h"                    // the reader, its events
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, uint32_t
 
 
 D_EXTERN_C_BEGIN

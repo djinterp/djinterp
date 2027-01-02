@@ -82,7 +82,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.h"        // framework root
 #include "../../../env/env_pdf.h"  // D_ENV_PDF_BACKEND_NONE
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 D_EXTERN_C_BEGIN

@@ -156,7 +156,7 @@ TABLE OF CONTENTS
 #include "./cli_io.h"                                    // dj_cli_stream,
                                                          // dj_cli_colour
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"          // uint32_t
+#include <re_std/c/cstdint/dstdint.h>          // uint32_t
 
 
 // forward declarations

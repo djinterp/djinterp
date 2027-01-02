@@ -123,7 +123,7 @@ TABLE OF CONTENTS
                                                // DBufferedResultSet,
                                                // DPreparedStatement
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int64_t
 
 
 NS_DJINTERP

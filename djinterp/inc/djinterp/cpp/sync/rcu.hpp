@@ -131,7 +131,7 @@ TABLE OF CONTENTS
 #include "./reclamation_common.hpp"         // DReclaimList, DEntry
 #include "../../config/cpp/sync/cfg_rcu.h"  // D_CFG_RCU_FIRST_CHUNK
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint64_t
 
 NS_DJINTERP
 

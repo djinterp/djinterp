@@ -39,8 +39,8 @@
                                                                     // the lists
 #include "../db_internal.h"  // buffers, builders, formatting, numbers
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX,
-                                                             // int64_t
+#include <re_std/c/cstdint/dstdint.h>  // SIZE_MAX,
+                                       // int64_t
 
 #if (D_INTERNAL_MARIADB == 1)
 

@@ -26,7 +26,7 @@
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_base64.h"  // d_net_base64_*
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"  // d_net_hex_is_digit
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // SIZE_MAX
 
 
 // dj_internal_smtp_name

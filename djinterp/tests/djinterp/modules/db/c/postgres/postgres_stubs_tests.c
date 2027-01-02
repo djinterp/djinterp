@@ -15,6 +15,7 @@
 * face (src/djinterp/modules/test/c/test_suite.c), db_*.c and the layer's
 * sources, and -Iinc -Itests/djinterp/modules/db/c/postgres -DD_CFG_POSTGRES=0,
 * linking nothing else.
+* re_std's include folder is on CPATH, as scripts/ci/re_std_env.sh puts it.
 *
 *
 * requires:  C17
@@ -29,7 +30,7 @@
 // djinterp
 #include "../../../../../../inc/djinterp/modules/db/c/postgres/postgres.h"  // under test
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t
 
 
 //==============================================================================

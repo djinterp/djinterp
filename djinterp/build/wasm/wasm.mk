@@ -25,7 +25,8 @@
 #                                  too, as -DD_CFG_WASM_HEAP_MAX=N
 #   gives:   DJINTERP_WASM_CFLAGS, DJINTERP_WASM_LDFLAGS, and
 #            DJINTERP_WASM_LIBC, the archive, with the rules that build it
-#   needs:   GNU make and awk
+#   needs:   GNU make, awk, and python3, which finds re_std
+#            (scripts/ci/re_std_root.py)
 #
 #
 # path:      /build/wasm/wasm.mk
@@ -42,6 +43,13 @@ DJINTERP_WASM_LIBC_INC := \
 DJINTERP_WASM_LIBC_SRC := \
     $(DJINTERP_WASM_TREE)/src/djinterp/modules/wasm/c/libc
 
+# re_std's include folder: the checkout RE_STD_ROOT names, or the pinned copy
+DJINTERP_WASM_RE_STD := $(shell python3 -I \
+                        $(DJINTERP_WASM_TREE)/scripts/ci/re_std_root.py --include)
+ifeq ($(DJINTERP_WASM_RE_STD),)
+    $(error wasm.mk: re_std is not to be had: scripts/ci/re_std_root.py)
+endif
+
 DJINTERP_WASM_OUT  ?= out/wasm
 DJINTERP_WASM_CC   ?= clang
 DJINTERP_WASM_AR   ?= llvm-ar
@@ -57,7 +65,8 @@ djinterp_wasm_flags = $(shell awk '{ sub(/\r$$/, "") } \
 
 DJINTERP_WASM_CFLAGS  := $(call djinterp_wasm_flags,compile) \
                          -isystem $(DJINTERP_WASM_LIBC_INC) \
-                         -isystem $(DJINTERP_WASM_TREE)/inc
+                         -isystem $(DJINTERP_WASM_TREE)/inc \
+                         -isystem $(DJINTERP_WASM_RE_STD)
 DJINTERP_WASM_LDFLAGS := $(call djinterp_wasm_flags,link) \
                          --allow-undefined-file=$(DJINTERP_WASM_DIR)/imports.txt
 

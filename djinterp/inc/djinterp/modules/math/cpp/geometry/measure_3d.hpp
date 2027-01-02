@@ -88,7 +88,7 @@ TABLE OF CONTENTS
 #include "./solid.hpp"                            // the solids
 #include "./surface.hpp"                          // the surfaces
 // re_std
-#include "../../../../../re_std/cpp/type_traits/enable_if.hpp"  // enable_if
+#include <re_std/cpp/type_traits/enable_if.hpp>  // enable_if
 
 
 NS_DJINTERP

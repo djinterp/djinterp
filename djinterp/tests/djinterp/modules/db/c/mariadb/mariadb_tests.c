@@ -29,6 +29,7 @@
 * face (src/djinterp/modules/test/c/test_suite.c), db_*.c and the layer's
 * sources, and -Iinc -Itests/djinterp/modules/db/c/mariadb, against Connector/C
 * or libmysqlclient.
+* re_std's include folder is on CPATH, as scripts/ci/re_std_env.sh puts it.
 *
 *
 * requires:  C17
@@ -92,7 +93,7 @@
 #include "../../../../../../inc/djinterp/modules/db/c/mariadb/mariadb.h"  // unit under test
 #include "../../../../../../inc/djinterp/modules/db/env/mariadb/env_mariadb.h" // mysql.h
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, INT64_MAX
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, INT64_MAX
 
 
 //==============================================================================

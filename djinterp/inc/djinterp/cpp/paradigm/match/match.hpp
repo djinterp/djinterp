@@ -105,7 +105,7 @@ TABLE OF CONTENTS
 #include "../../functional/result.hpp"  // DResult, ok, err
 #include "../pattern/pattern.hpp"       // the patterns a clause tests
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int32_t
 
 
 NS_DJINTERP

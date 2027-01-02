@@ -220,7 +220,7 @@ function(vparse_apply_compiler_defaults _target)
     # in the same place, and not judged by a consumer's warnings.
     if(_arg_OWN)
         target_include_directories(${_target} SYSTEM ${_scope}
-            "${DJINTERP_ROOT}/inc")
+            "${DJINTERP_ROOT}/inc" "${DJINTERP_RE_STD_INCLUDE}")
     endif()
 
     #---------------------------------------------------------------------------

@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/modules/net/cpp/api/claude_api.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -86,6 +86,7 @@ TABLE OF CONTENTS
 #define DJINTERP_NET_API_CLAUDE_API_HPP 1
 
 // std
+#include <climits>  // LONG_MAX
 #include <cstddef>  // std::size_t
 #include <cstdio>   // std::sprintf
 #include <ctime>    // timespec
@@ -132,9 +133,10 @@ NS_INTERNAL
      * @param[out] _out   receives the integer.
      * @return true when a key and its integer were found; false otherwise.
      *
-     * An optional leading '+'/'-' is honored. A targeted reader matching the
-     * string helpers in claude.hpp - adequate for the small, uniquely-named
-     * numeric fields (request counts) this layer reads.
+     * An optional leading '+'/'-' is honored, and a number past LONG_MAX either
+     * way stops at it. A targeted reader matching the string helpers in
+     * claude.hpp - adequate for the small, uniquely-named numeric fields
+     * (request counts) this layer reads.
      */
     inline
     bool
@@ -191,10 +193,15 @@ NS_INTERNAL
                 {
                     long value = 0;
 
+                    // each digit, checked for overflow before it is added
                     while ( (i < _s.size()) &&
                             (::d_net_ascii_is_digit(_s[i])) )
                     {
-                        value = (value * 10) + (_s[i] - '0');
+                        const int digit = _s[i] - '0';
+
+                        value = (value > ((LONG_MAX - digit) / 10))
+                                    ? LONG_MAX
+                                    : ((value * 10) + digit);
                         ++i;
                     }
 

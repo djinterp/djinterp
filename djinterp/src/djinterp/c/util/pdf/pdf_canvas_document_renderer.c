@@ -22,7 +22,7 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/util/document/document_attributes.h"  // d_doc_attributes_*
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 //==============================================================================

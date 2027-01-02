@@ -129,7 +129,7 @@ TABLE OF CONTENTS
     #include "../../../cpp/container/buffer/byte_buffer.hpp"  // DByteBuffer
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t
 
 
 //==============================================================================

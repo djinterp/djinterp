@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/array/array_filter_tests_single_op.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp
 #include "./array_filter_tests.h"  // d_tests_array_filter_take_first
@@ -240,6 +240,8 @@ d_tests_array_filter_take_nth
   - n=1 returns all elements
   - n=count returns only the first element
   - n > count returns only the first element
+  - n=SIZE_MAX does too; its count wrapped to 0, and the element was written
+    past the memory
   - n=0 is handled safely (edge case)
 */
 bool
@@ -325,7 +327,23 @@ d_tests_array_filter_take_nth(
 
     d_contiguous_filter_result_free(&res);
 
-    // test 5: n=0 edge case
+    // test 5: the greatest n does too
+    res = d_contiguous_filter_take_nth(data,
+                                       D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                       sizeof(int),
+                                       (size_t)-1);
+
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "take_nth_greatest_n",
+                  ( (res.count == 1)    &&
+                    (res.data != NULL)  &&
+                    (((int*)res.data)[0] == 0) ),
+                  "take_nth(SIZE_MAX) should return the first element");
+
+    d_contiguous_filter_result_free(&res);
+
+    // test 6: n=0 edge case
     res = d_contiguous_filter_take_nth(data,
                                        D_TEST_ARRAY_FILTER_DATA_SIZE,
                                        sizeof(int),

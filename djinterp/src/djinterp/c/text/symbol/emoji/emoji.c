@@ -23,7 +23,7 @@
 #include "../../../../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_THREAD_LOCAL
 #include "../../../../../../inc/djinterp/c/text/unicode/utf.h"           // the UTF-8 encoder and its lengths
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 /*

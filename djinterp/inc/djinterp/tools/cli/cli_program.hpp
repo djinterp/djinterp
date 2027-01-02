@@ -113,7 +113,7 @@ TABLE OF CONTENTS
                                                       // D_CLI_BUILD_INIT
 #include "./cli_io.hpp"                               // DStream
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t
 
 
 namespace djinterp

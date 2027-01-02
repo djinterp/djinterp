@@ -58,9 +58,9 @@
 #include "../c/grammar.h"                  // the C grammar this layer faces
 #include "./registry.hpp"                  // parsegen::DFeatureSet, NS_PARSEGEN
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
-                                                       // uint32_t, int32_t,
-                                                       // uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint16_t,
+                                           // uint32_t, int32_t,
+                                           // uint64_t
 
 
 NS_DJINTERP

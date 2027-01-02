@@ -41,8 +41,8 @@
 #include "../../../../inc/djinterp/modules/parse/c/expr/signature.h"  // ops
 #include "../../../../inc/djinterp/modules/parse/c/expr/term.h"       // terms
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint16_t,
-                                                       // uint32_t, INT64_MIN
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, uint16_t,
+                                       // uint32_t, INT64_MIN
 
 
 //==============================================================================

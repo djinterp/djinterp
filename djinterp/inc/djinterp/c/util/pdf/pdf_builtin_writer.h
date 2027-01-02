@@ -94,7 +94,7 @@ TABLE OF CONTENTS
 #include "./pdf_document.h"                      // dj_pdf_backend
 #include "./pdf_primitives.h"                    // dj_pdf_size
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 D_EXTERN_C_BEGIN

@@ -131,7 +131,7 @@ TABLE OF CONTENTS
 #include "../functional/functional_common.h"  // fn_binary_predicate
 #include "./option_common.h"                  // struct dj_option, results
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint64_t
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h

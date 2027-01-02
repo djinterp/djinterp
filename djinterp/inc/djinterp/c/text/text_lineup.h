@@ -81,7 +81,7 @@ TABLE OF CONTENTS
 #include "../djinterp.h"                      // framework root
 #include "../container/buffer/text_buffer.h"  // dj_text_buffer
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 D_EXTERN_C_BEGIN

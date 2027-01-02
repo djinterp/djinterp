@@ -101,7 +101,7 @@ TABLE OF CONTENTS
 #include "./net_common.hpp"           // DEndpoint, DIoError
 #include "../c/net_url.h"             // the C URL API
 // re_std
-#include "../../../../re_std/cpp/string_view/string_view_typedefs.hpp"  // string_view
+#include <re_std/cpp/string_view/string_view_typedefs.hpp>  // string_view
 
 
 NS_DJINTERP

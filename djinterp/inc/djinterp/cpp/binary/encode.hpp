@@ -119,7 +119,7 @@ TABLE OF CONTENTS
 #include "../meta/type_utility.hpp"  // clean_t
 #include "../meta/trait_detect.hpp"  // D_VOID_T, D_TYPE_TRAIT_VALUE_BOOL
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // uint32_t, uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // uint32_t, uint64_t
 
 
 NS_DJINTERP

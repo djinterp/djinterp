@@ -99,7 +99,7 @@ TABLE OF CONTENTS
 #include "./reducer.h"            // dj_reducing_state, bool, dj_reducer
 #include "./producer.h"           // bool, dj_producer, D_STATIC_ASSERT
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
+#include <re_std/c/cstdint/dstdint.h>  // RE_STD_HAS_INT64: its floor
 
 
 D_EXTERN_C_BEGIN

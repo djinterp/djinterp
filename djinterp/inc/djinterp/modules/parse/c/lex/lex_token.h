@@ -71,7 +71,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../diagnostic.h"  // dj_parse_span
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

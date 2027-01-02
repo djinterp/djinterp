@@ -60,7 +60,7 @@ TABLE OF CONTENTS
 #include "../container.h"  // dj_merge_conflict_flag, dj_container_batch
 #include "./map.h"  // D_KEY_VALUE_T, D_KEY_VALUE_KEY_EQ, D_KEY_VALUE_VAL_EQ
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, intptr_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, intptr_t
 
 
 //==============================================================================

@@ -104,7 +104,7 @@ TABLE OF CONTENTS
 #include "./test_concurrent.hpp"         // DConcurrentRunReport
 #include "../../c/sync/test_stress.h"    // d_test_stress_run
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint64_t
 
 
 NS_DJINTERP

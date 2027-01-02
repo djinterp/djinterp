@@ -31,7 +31,7 @@
 #include "../../../../inc/djinterp/c/util/dregex.h"  // d_regex_compile
 #include "../../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_THREAD_LOCAL
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // SIZE_MAX
 
 
 //==============================================================================

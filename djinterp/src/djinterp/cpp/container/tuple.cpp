@@ -11,4 +11,4 @@
 *                                                            revised: 2026.12.21
 *******************************************************************************/
 // re_std
-#include "../../../../inc/re_std/cpp/tuple/tuple.hpp"  // corresponding header
+#include <re_std/cpp/tuple/tuple.hpp>  // corresponding header

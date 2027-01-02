@@ -83,7 +83,7 @@ TABLE OF CONTENTS
 // cartesian_lerp, cartesian_distance
 #include "./geometry_common.hpp"
 // re_std
-#include "../../../../../re_std/cpp/array/array.hpp"  // re_std::array
+#include <re_std/cpp/array/array.hpp>  // re_std::array
 // std, from C++11 (the level is known only once the root is in)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     #include <array>                              // std::array

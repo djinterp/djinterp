@@ -41,8 +41,8 @@
 #include "../../../../../../inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_connection.h"  // D_INTERNAL_MARIADB, the timeout
 #include "./mariadb_internal.h"  // mysql.h, the floor, the plumbing
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t,
-                                                             // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t,
+                                       // uint64_t
 
 #if (D_INTERNAL_MARIADB == 1)
 

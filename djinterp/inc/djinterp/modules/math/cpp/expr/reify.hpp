@@ -106,9 +106,9 @@ TABLE OF CONTENTS
 #include <vector>       // std::vector
 // djinterp
 // index_sequence
-#include "../../../../../re_std/cpp/utility/integer_sequence.hpp"
+#include <re_std/cpp/utility/integer_sequence.hpp>
 // make_index_sequence
-#include "../../../../../re_std/cpp/utility/make_integer_sequence.hpp"
+#include <re_std/cpp/utility/make_integer_sequence.hpp>
 #include "../calculus/elementary.hpp"   // fn_log, fn_atan
 #include "../constants.hpp"             // rational (C++14)
 #include "../expression.hpp"            // the compile-time nodes

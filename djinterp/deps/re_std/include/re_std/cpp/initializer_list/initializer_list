@@ -1,0 +1,42 @@
+/*******************************************************************************
+* re_std [initializer_list]                                     initializer_list
+*
+* umbrella header for the re_std initializer_list module:
+*   pulls in every granular module of <initializer_list>: the
+*   initializer_list type re-export and the non-member begin / end.
+*   Including the umbrella is the easy default; users who need only one
+*   symbol may include the corresponding granular header instead.
+*
+* HOW TO USE
+* ----------
+*   Include this header for the whole of re_std's <initializer_list>, or one of
+* the headers it includes for a part.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it. The language level config.hpp finds
+* chooses what it declares.
+*
+*
+* requires:  C++11 <--> C++26
+* path:      /include/re_std/cpp/initializer_list/initializer_list
+* link(s):   TBA
+* SPDX-License-Identifier: MIT
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
+*                                                            revised: 2026.10.01
+*******************************************************************************/
+
+#ifndef RE_STD_INITIALIZER_LIST
+#define RE_STD_INITIALIZER_LIST 1
+
+// re_std :: initializer_list
+#include "./initializer_list.hpp"
+#include "./begin.hpp"
+#include "./end.hpp"
+
+
+#endif  // RE_STD_INITIALIZER_LIST

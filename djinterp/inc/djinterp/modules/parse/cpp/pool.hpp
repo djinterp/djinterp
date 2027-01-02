@@ -49,8 +49,8 @@
 #include "./charset.hpp"              // parse::charset, and NS_PARSE
 #include "../c/pool.h"                // the C pool this layer faces
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t,
-                                                       // uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t,
+                                           // uint64_t
 
 
 NS_DJINTERP

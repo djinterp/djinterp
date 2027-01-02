@@ -78,8 +78,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.h"  // framework root
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // fixed-width types,
-                                                   // for users
+#include <re_std/c/cstdint/dstdint.h>  // fixed-width types,
+                                       // for users
 
 
 D_EXTERN_C_BEGIN

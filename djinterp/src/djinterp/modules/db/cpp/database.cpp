@@ -43,9 +43,9 @@
 #include "../../../../../inc/djinterp/modules/db/c/db_common.h"  // d_db_value_*, d_db_type_name
 #include "../../../../../inc/djinterp/modules/db/cpp/db_failure.hpp"  // DFailure, DResult, the guard
 // re_std
-#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
-                                                              // int64_t,
-                                                              // uint8_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int32_t,
+                                           // int64_t,
+                                           // uint8_t
 
 
 NS_DJINTERP

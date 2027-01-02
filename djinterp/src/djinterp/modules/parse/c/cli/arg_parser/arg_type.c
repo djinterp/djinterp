@@ -26,10 +26,10 @@
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // dj_arg_buffer, sinks
 #include "./arg_internal.h"  // numbers, spans
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // intN_t,
-                                                                // uintN_t,
-                                                                // intmax_t,
-                                                                // uintmax_t
+#include <re_std/c/cstdint/dstdint.h>  // intN_t,
+                                       // uintN_t,
+                                       // intmax_t,
+                                       // uintmax_t
 
 
 //==============================================================================

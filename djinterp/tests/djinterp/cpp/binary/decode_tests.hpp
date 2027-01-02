@@ -35,7 +35,7 @@
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 // re_std
-#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uintN_t, intN_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // uintN_t, intN_t
 // DTest, in the runner's spec-provider face; the module under test, otherwise
 #ifdef DTEST_SPEC_MODE
 #include <djinterp/modules/test/cpp/test_defaults.hpp>  // DTest's C++ face

@@ -115,7 +115,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../env/cpp/env_cpp_features.h"  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint8_t
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 // std

@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/container/array/array_filter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/array_filter.h"  // corresponding header
 
@@ -262,8 +262,9 @@ d_contiguous_filter_take_nth(
         return d_cf_result_empty(_element_size);
     }
 
-    // calculate output count: ceil(_count / _n)
-    size_t out_count = (_count + _n - 1) / _n;
+    // the elements at 0, _n, 2 * _n, ...: counted and walked by their
+    // number, so that an _n near SIZE_MAX wraps neither
+    size_t out_count = ((_count - 1) / _n) + 1;
 
     size_t                             bytes = 0;
     struct dj_contiguous_filter_result res   = {0};
@@ -281,18 +282,15 @@ d_contiguous_filter_take_nth(
                                  _element_size);
     }
 
-    size_t dst = 0;
-
-    for (size_t src = 0; src < _count; src += _n)
+    for (size_t dst = 0; dst < out_count; ++dst)
     {
         d_memcpy(D_ARRAY_FILTER_ELEM_MUT(res.data,
                                          dst,
                                          _element_size),
                  D_ARRAY_FILTER_ELEM(_elements,
-                                     src,
+                                     dst * _n,
                                      _element_size),
                  _element_size);
-        ++dst;
     }
 
     res.count          = out_count;
@@ -1294,11 +1292,25 @@ d_cf_apply_select_op(
                                                  _op->params.context);
 
         case D_FILTER_OP_INDICES:
-            return d_contiguous_filter_at_indices(_elements,
-                                                  _count,
-                                                  _element_size,
-                                                  _op->params.indices,
-                                                  _op->params.indices_count);
+            if (_op->params.indices)
+            {
+                return d_contiguous_filter_at_indices(
+                           _elements,
+                           _count,
+                           _element_size,
+                           _op->params.indices,
+                           _op->params.indices_count);
+            }
+
+            // without a list, there is the one index of d_filter_at, or
+            // nothing to select, as d_filter_apply_chain has it
+            return (_op->params.count == 1)
+                ? d_contiguous_filter_at_indices(_elements,
+                                                 _count,
+                                                 _element_size,
+                                                 &_op->params.start,
+                                                 1)
+                : d_cf_result_empty(_element_size);
 
         case D_FILTER_OP_DISTINCT:
             return d_contiguous_filter_distinct(_elements,

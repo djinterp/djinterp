@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -59,9 +59,9 @@ TABLE OF CONTENTS
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_repo.h"  // dj_git_oid, dj_git_setting
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_text.h"  // dj_git_text
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t,
-                                                             // uint32_t,
-                                                             // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t,
+                                       // uint32_t,
+                                       // uint64_t
 
 
 //==============================================================================
@@ -154,9 +154,9 @@ struct dj_git_inflated
 // 1.4.2
 // dj_git_pack
 //   struct: one pack: its index, whole, read - version 1 or 2, `count`
-//   names in order, and where each object is - and the pack itself, open,
-//   with every object's place in order, made when an object's end is first
-//   wanted.
+//   names in order, and where each object is, past 2 GiB through a table of
+//   `large_count` places - and the pack itself, open, with every object's
+//   place in order, made when an object's end is first wanted.
 struct dj_git_pack
 {
     char*          path;
@@ -168,6 +168,7 @@ struct dj_git_pack
     size_t         stride;
     const uint8_t* offsets;
     const uint8_t* large;
+    size_t         large_count;
     void*          file;
     uint64_t       file_size;
     uint64_t*      sorted;
@@ -228,9 +229,10 @@ struct dj_git_rules
 // dj_git_repo
 //   struct: an open repository: its paths and format; its settings, and
 //   the strings they hold; its stores of objects, the bases kept and how
-//   many bytes they hold; its packed refs; its index; the work tree's
-//   rules, read as wanted; and the tree attributes are read from instead,
-//   when there is one.
+//   many bytes they hold, and how many bases outside their delta's pack are
+//   being read, one within another; its packed refs; its index; the work
+//   tree's rules, read as wanted; and the tree attributes are read from
+//   instead, when there is one.
 struct dj_git_repo
 {
     char*                      git_dir;
@@ -248,6 +250,7 @@ struct dj_git_repo
     size_t                     store_count;
     struct dj_git_cached       cache[D_GIT_CACHE_SLOTS];
     size_t                     cache_bytes;
+    unsigned                   nested;
     struct dj_git_packed_ref*  packed;
     size_t                     packed_count;
     bool                       packed_read;

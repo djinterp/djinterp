@@ -82,7 +82,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "./parsegen.h"  // subsystem umbrella
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint64_t
 
 
 // dj_arena

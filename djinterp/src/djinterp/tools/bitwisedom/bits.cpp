@@ -30,9 +30,9 @@
 #include <string_view>  // std::string_view
 #include <vector>       // std::vector
 // re_std
-#include "../../../../inc/re_std/cpp/bit/countl_zero.hpp"  // re_std::countl_zero
-#include "../../../../inc/re_std/cpp/bit/countr_zero.hpp"  // re_std::countr_zero
-#include "../../../../inc/re_std/cpp/bit/popcount.hpp"  // re_std::popcount
+#include <re_std/cpp/bit/countl_zero.hpp>  // re_std::countl_zero
+#include <re_std/cpp/bit/countr_zero.hpp>  // re_std::countr_zero
+#include <re_std/cpp/bit/popcount.hpp>  // re_std::popcount
 
 
 namespace bitwisedom

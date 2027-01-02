@@ -31,10 +31,10 @@
 #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_unicode.h"  // UTF-8
 #include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // decoding
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
-                                                             // uint16_t,
-                                                             // uint64_t,
-                                                             // UINT64_MAX, ...
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t,
+                                       // uint16_t,
+                                       // uint64_t,
+                                       // UINT64_MAX, ...
 
 
 //==============================================================================

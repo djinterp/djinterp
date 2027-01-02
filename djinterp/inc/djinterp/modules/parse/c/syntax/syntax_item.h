@@ -84,8 +84,8 @@ TABLE OF CONTENTS
 #include "./syntax_group.h"            // dj_syntax_groups
 #include "./syntax_item_options.h"     // dj_syntax_options
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint16_t,
-                                                      // uint8_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint16_t,
+                                       // uint8_t
 
 
 //==============================================================================

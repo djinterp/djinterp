@@ -64,8 +64,8 @@ TABLE OF CONTENTS
 #include "../../../../c/util/sink_common.h"  // dj_pack_text
 #include "../net_common.h"                   // D_INTERNAL_NET_HAS_INT64
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
-                                                      // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint32_t,
+                                       // uint64_t
 
 
 // 64-bit floor: the block holds a 64-bit integer, so this header compiles

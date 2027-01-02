@@ -124,6 +124,7 @@ function(_djinterp_apply_common _target)
     # ---- shared C runtime -------------------------------------------------
     target_link_libraries(${_target} PRIVATE
         djinterp_c_runtime
+        re_std::re_std
     )
 
     # ---- platform / compiler flags ---------------------------------------

@@ -40,7 +40,7 @@ TABLE OF CONTENTS
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_fact.h"  // dj_ftp_time
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_listing.h"  // dj_ftp_entry
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 // linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++

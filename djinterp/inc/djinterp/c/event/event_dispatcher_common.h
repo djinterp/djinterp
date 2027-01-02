@@ -104,7 +104,7 @@ TABLE OF CONTENTS
 #include "./event_registry_common.h"                    // dj_event_registry,
                                                         // dj_dispatch_result
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h

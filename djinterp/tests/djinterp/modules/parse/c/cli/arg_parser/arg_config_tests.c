@@ -40,7 +40,7 @@
 #include "./arg_tests_files.h"  // scratch directories
 #include "./arg_tests_support.h"  // runs, cases, steps, files
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================
@@ -19817,11 +19817,93 @@ d_tests_arg_config_stream_nulls(void)
     return held;
 }
 
+
+//==============================================================================
+// 67. TEXT PARSED AS A FILE, FAILING
+//==============================================================================
+
+/**
+ * @brief Appends an argument a command did not use, and a bar after it;
+ *        d_arg_command_each_remaining's visitor.
+ *
+ * @param[in]     _extra    the argument.
+ * @param[in,out] _context  the buffer.
+ * @return the buffer's status.
+ */
+static int
+d_internal_config_list_extra(
+    const struct dj_arg_extra* _extra,
+    void*                      _context
+)
+{
+    struct dj_arg_buffer* const out = (struct dj_arg_buffer*)_context;
+
+    (void)d_arg_buffer_append_text(out,
+                                   _extra->text);
+
+    return d_arg_buffer_append_char(out,
+                                    '|');
+}
+
+/*
+d_tests_arg_config_stream_failed
+  Configuration text that fails once it has captured an item, and a line
+parsed after it. A text that fails counts no parse, so the line's does not
+clear the root, and CLI11 keeps the item among the unused arguments.
+  Tests the following:
+  - the text refused, for an option that no configuration may set
+  - the item before it kept through the line's parse, its name and its value
+    still their own, though the line's words are as long as they are
+*/
+bool
+d_tests_arg_config_stream_failed(void)
+{
+    struct dj_tests_arg_run      run  = { 0 };
+    struct dj_arg_command* const app  = d_tests_arg_begin(&run);
+    struct dj_arg_buffer         left = D_ARG_BUFFER_INIT;
+
+    d_arg_option_set_configurable(d_arg_command_add_option(app,
+                                                           "--fixed",
+                                                           NULL),
+                                  false);
+    d_arg_command_set_allow_extras(app,
+                                   (int)D_ARG_EXTRAS_CAPTURE);
+    d_arg_command_set_allow_config_extras(app,
+                                          (int)D_ARG_CONFIG_EXTRAS_CAPTURE);
+
+    const int failed =
+        d_arg_parser_parse_config(&run.parser,
+                                  d_pack_text_from_cstr(
+                                      "unknown=7\nfixed=1\n"));
+    const int parsed =
+        d_arg_parser_parse_line(&run.parser,
+                                d_pack_text_from_cstr("another 8"),
+                                false);
+
+    (void)d_arg_command_each_remaining(app,
+                                       false,
+                                       d_internal_config_list_extra,
+                                       &left);
+
+    const struct dj_pack_text text = d_arg_buffer_text(&left);
+    const bool                held =
+        ( (app != NULL)                   &&
+          (failed == D_ARG_ERROR_CONFIG)  &&
+          (parsed == D_ARG_OK)            &&
+          (strcmp(text.data,
+                  "unknown|7|another|8|") == 0) );
+
+    d_arg_buffer_release(&left);
+    d_tests_arg_end(&run);
+
+    return held;
+}
+
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
 
 //==============================================================================
-// 67. WITHOUT CONFIGURATION FILES
+// 68. WITHOUT CONFIGURATION FILES
 //==============================================================================
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 0)
@@ -20181,6 +20263,10 @@ const struct dj_tests_section d_tests_arg_config[] =
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
     { "arg_config_stream_nulls",
       d_tests_arg_config_stream_nulls },
+#endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+#if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
+    { "arg_config_stream_failed",
+      d_tests_arg_config_stream_failed },
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 0)
     { "arg_config_unbuilt",

@@ -26,7 +26,7 @@
 #include "../../../../../../inc/djinterp/c/util/document/layout/layout.h"  // dj_layout_atom
 #include "../../../../../../inc/djinterp/modules/test/c/output/test_report.h"  // dj_test_report
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 //==============================================================================

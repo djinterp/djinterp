@@ -174,11 +174,11 @@ TABLE OF CONTENTS
 #endif  // __cplusplus
 // re_std
 // intmax_t, uintmax_t, INTMAX_MAX
-#include "../../../../../re_std/c/cstdint/dstdint.h"
+#include <re_std/c/cstdint/dstdint.h>
 // FLT_EVAL_METHOD: C99's <float.h>; for C++, re_std's cfloat.hpp, which
 // recovers it before C++11 from the compiler's own __FLT_EVAL_METHOD__
 #ifdef __cplusplus
-    #include "../../../../../re_std/cpp/cfloat/cfloat.hpp"  // FLT_EVAL_METHOD
+    #include <re_std/cpp/cfloat/cfloat.hpp>  // FLT_EVAL_METHOD
 #else
     #include <float.h>                            // FLT_EVAL_METHOD
 #endif  // __cplusplus

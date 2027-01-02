@@ -35,7 +35,7 @@
     #include <stdlib.h>  // free
     #include <string.h>  // memset, strchr, strcmp
     // re_std
-    #include "../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
+    #include <re_std/c/cstdint/dstdint.h>  // SIZE_MAX
     // djinterp
     #include "../../../inc/djinterp/c/string_fn.h"  // d_strerror_r, d_str*case*
 #endif  // DTEST_SPEC_MODE

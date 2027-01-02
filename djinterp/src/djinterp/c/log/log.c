@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/log/log.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/log/log.h"  // corresponding header
 
@@ -2719,8 +2719,9 @@ d_internal_log_refused(
  *
  * Under log.json_utf8's own choice the stream takes it for the record and gets
  * its own back after. A record one of the log's own JSON writers would refuse
- * is not written at all, so the stream can take the next; a program's writer
- * meets the stream's rule (d_log_set_writer).
+ * is not written at all, so the stream can take the next; its text writer is
+ * never refused, since the stream would fail within a line and take no record
+ * after it; a program's writer meets the stream's rule (d_log_set_writer).
  */
 static
 int
@@ -2730,15 +2731,19 @@ d_internal_log_write(
     const struct dj_log_entry*  _entry
 )
 {
-    const int32_t policy = d_internal_log_utf8(_entry->settings,
-                                               _os);
+    const int     text   = ( (dj_internal_log.writer == NULL) &&
+                             (_entry->settings->format ==
+                              D_LOG_FORMAT_TEXT) ) ? 1 : 0;
+    const int32_t policy = (text != 0) ? D_OSTREAM_UTF8_REPLACE
+                                       : d_internal_log_utf8(_entry->settings,
+                                                             _os);
     const int32_t kept   = d_ostream_utf8(_os);
-    const int     own    = (_entry->settings->json_utf8 !=
-                            D_LOG_JSON_UTF8_STREAM) ? 1 : 0;
+    const int     own    = ( (text != 0) ||
+                             (_entry->settings->json_utf8 !=
+                              D_LOG_JSON_UTF8_STREAM) ) ? 1 : 0;
 
-    if ( (policy == D_OSTREAM_UTF8_REFUSE)                &&
-         (dj_internal_log.writer == NULL)                 &&
-         (_entry->settings->format != D_LOG_FORMAT_TEXT)  &&
+    if ( (policy == D_OSTREAM_UTF8_REFUSE)  &&
+         (dj_internal_log.writer == NULL)   &&
          (d_internal_log_refused(_writer,
                                  _entry) != 0) )
     {

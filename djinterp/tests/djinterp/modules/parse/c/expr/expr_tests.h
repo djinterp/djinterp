@@ -51,7 +51,7 @@
     // djinterp
     #include "../../../../../../inc/djinterp/modules/parse/c/expr/expr.h"  // the core
     // re_std
-    #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+    #include <re_std/c/cstdint/dstdint.h>  // uint32_t
 #endif  // DTEST_SPEC_MODE
 
 

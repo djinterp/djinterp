@@ -27,7 +27,7 @@
 // std
 #include <string.h>  // memcpy
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 // dj_tests_random_word

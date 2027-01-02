@@ -38,9 +38,9 @@
 #include "../../../../../inc/djinterp/modules/parse/c/expr/expr.h"  // core v2
 #include "../../../../../inc/djinterp/c/util/dregex.h"  // =~'s patterns
 // re_std
-#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // int64_t,
-                                                              // uint8_t,
-                                                              // uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // int64_t,
+                                           // uint8_t,
+                                           // uint32_t
 
 
 NS_DJINTERP

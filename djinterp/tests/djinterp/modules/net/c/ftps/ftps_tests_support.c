@@ -28,8 +28,8 @@
 #include <pthread.h>     // pthread_create, pthread_join
 #include <sys/socket.h>  // recv, MSG_PEEK, MSG_DONTWAIT
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t,
-                                                             // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint16_t,
+                                       // uint32_t
 
 
 // the toy engine

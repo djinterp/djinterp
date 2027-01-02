@@ -80,10 +80,10 @@
 #include "./dom_node.hpp"  // DDomStringId, DDomStringTable
 #include "./cpp_dom_node.hpp"  // DCppDomNode
 // re_std
-#include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t,
-                                                             // uint64_t,
-                                                             // uint16_t,
-                                                             // uint8_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t,
+                                           // uint64_t,
+                                           // uint16_t,
+                                           // uint8_t
 
 
 NS_DJINTERP

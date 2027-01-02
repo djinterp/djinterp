@@ -527,10 +527,14 @@ the window's size and the display's scale; <code>--do</code>,
 listed under their own heading in <code>bitwisedom gui --help</code>. On
 Windows, a console made for the run alone - a shortcut's - is let go
 when the window opens.</p>
-<p>The two fonts - Roboto Medium for the interface, Cousine for values
-and code, both Apache 2.0 - are compiled in, from the copies uxoxo's
-ImGui carries, as byte arrays: ImGui's base85 form is one string
-literal, past <code>cl</code>'s 64 KB limit (C2026).</p>
+<p>The two fonts - Inter Medium for the interface, Cousine for values
+and code - are compiled in, as byte arrays: ImGui's base85 form is one
+string literal, past <code>cl</code>'s 64 KB limit (C2026).
+<code>scripts/bitwisedom/window_fonts.py</code> writes them from the
+fonts' own files. Both are under the SIL Open Font License 1.1, which
+asks that its text go with them: give
+<a href="./fonts_license.txt">fonts_license.txt</a>
+with a window you give to others.</p>
 <hr />
 <h2 id="tests">Tests</h2>
 <table>
@@ -804,14 +808,14 @@ the MinGW sysroot; without that, the build machine's GLFW is found and
 offered for a Windows target.</p>
 <hr />
 <h2 id="what-is-here">What is here</h2>
-<pre><code>build/cmake/djinterp/tools/bitwisedom/
+<pre><code>build/cmake/config/djinterp/tools/bitwisedom/
     CMakeLists.txt        the command line&#39;s build
     CMakePresets.json     the presets above
     cmake/                ProjectRoots, OutputLayout, Freshness,
                           CompilerSetup, Djinterp, EmbedExamples
                           (res/djinterp/tools/bitwisedom/examples/large,
                           built in), toolchains/mingw-w64-x86_64
-build/ui/bitwisedom/
+build/cmake/config/ui/bitwisedom/
     CMakeLists.txt        the window&#39;s build, which includes the above
     CMakePresets.json     the same presets
     cmake/                UiRoots, Uxoxo
@@ -845,8 +849,10 @@ tests/ui/bitwisedom/      the smoke test
 res/djinterp/tools/bitwisedom/examples/
                           the example sheets, and large/, the two large
                           examples as bitfields
-docs/bitwisedom/          this file, LAYOUT.html, json.html, the JSON shapes
-                          key by key, bitfield.schema.json, and
+docs/djinterp/tools/bitwisedom/
+                          this file, LAYOUT.html, json.html, the JSON shapes
+                          key by key, bitfield.schema.json,
+                          fonts_license.txt, the two fonts&#39; licences, and
                           screenshots/, the README&#39;s pictures</code></pre>
 <hr />
 <h2 id="what-was-verified-and-what-was-not">What was verified, and what

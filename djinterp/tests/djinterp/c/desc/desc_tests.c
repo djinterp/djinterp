@@ -22,7 +22,7 @@
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc_facts.h"  // the core under test
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 // dj_tests_desc_collector

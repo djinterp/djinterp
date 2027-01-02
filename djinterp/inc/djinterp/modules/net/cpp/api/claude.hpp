@@ -91,7 +91,7 @@ TABLE OF CONTENTS
 #include "../../c/codec/codec_line.h"  // d_net_line_find
 #include "../curl/curl.hpp"  // curl::perform, perform_stream, DBodySink
 // re_std
-#include "../../../../../re_std/cpp/functional/function.hpp"  // re_std::function
+#include <re_std/cpp/functional/function.hpp>  // re_std::function
 
 // D_KEYWORD_VENDOR
 //   keyword: resolves to `vendor`. Namespace tag grouping third-party service

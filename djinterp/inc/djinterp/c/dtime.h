@@ -103,7 +103,7 @@ TABLE OF CONTENTS
 #include "./djinterp.h"  // framework root
 #include "../env/env.h"  // D_ENV_PLATFORM_*, D_ENV_POSIX_*, D_ENV_LANG_*
 // re_std
-#include "../../re_std/c/cstdint/dstdint.h"  // int64_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t
 
 
 //==============================================================================

@@ -6,12 +6,29 @@
 * path:      /tests/djinterp/c/container/buffer/buffer_common_tests_capacity.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <string.h>  // strstr
 // djinterp
 #include "./buffer_common_tests.h"  // d_tests_buffer_common_alloc
+#include "../../../../../inc/djinterp/c/dstdlib.h"                  // d_getenv_copy
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
+
+// D_TESTS_BUFFER_COMMON_UNDER_ASAN
+//   constant: 1 when AddressSanitizer is compiled in, whose allocator aborts on
+// a huge request unless ASAN_OPTIONS lets it return NULL.
+#if defined(__SANITIZE_ADDRESS__)
+    #define D_TESTS_BUFFER_COMMON_UNDER_ASAN 1
+#elif defined(__has_feature)
+    #if __has_feature(address_sanitizer)
+        #define D_TESTS_BUFFER_COMMON_UNDER_ASAN 1
+    #endif
+#endif
+#ifndef D_TESTS_BUFFER_COMMON_UNDER_ASAN
+    #define D_TESTS_BUFFER_COMMON_UNDER_ASAN 0
+#endif
 
 /*
 d_tests_buffer_common_alloc
@@ -96,6 +113,128 @@ d_tests_buffer_common_alloc(
 
         d_buffer_common_free_data(mem);
     }
+
+    return result;
+}
+
+/*
+d_tests_buffer_common_out_of_memory
+  Tests what the functions that allocate answer when there is no memory, by
+asking for more than any allocator has. They answered OK, with a NULL, and what
+was built on them then wrote through it. AddressSanitizer aborts on such a
+request, so the test is skipped there unless ASAN_OPTIONS lets it return NULL.
+  Tests the following:
+  - d_buffer_common_alloc says NO_MEMORY, and gives NULL
+  - d_buffer_common_init_sized says so too, and sets no capacity
+  - d_buffer_common_init_fill says so, and fills nothing
+  - d_buffer_common_init_from_data says so, and copies nothing
+  - d_buffer_common_chunk_new says so, and gives NULL
+*/
+bool
+d_tests_buffer_common_out_of_memory(
+    struct dj_test_suite* _suite
+)
+{
+    const size_t            huge     = (size_t)-1 - 4096u;
+    const char              one      = 'x';
+    void*                   got      = NULL;
+    struct dj_buffer_chunk* chunk    = NULL;
+    size_t                  count    = 0;
+    size_t                  capacity = 0;
+    bool                    result   = true;
+
+    d_test_suite_test(_suite,
+                      "buffer_common, out of memory");
+
+#if D_TESTS_BUFFER_COMMON_UNDER_ASAN
+    {
+        char options[1024];  // filled next
+
+        if ( (d_getenv_copy("ASAN_OPTIONS",
+                            options,
+                            sizeof(options),
+                            NULL) != 0) ||
+             (!strstr(options,
+                      "allocator_may_return_null=1")) )
+        {
+            d_test_suite_skip(_suite,
+                              "AddressSanitizer aborts on a huge request; set "
+                              "ASAN_OPTIONS=allocator_may_return_null=1");
+
+            return true;
+        }
+    }
+#endif  // D_TESTS_BUFFER_COMMON_UNDER_ASAN
+
+    // test 1: the allocation itself
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "no_memory_alloc",
+                  ( (d_container_code(d_buffer_common_alloc(1,
+                                                            huge,
+                                                            &got)) ==
+                     D_CONTAINER_STATUS_NO_MEMORY)  &&
+                    (got == NULL) ),
+                  "An allocation that fails should say NO_MEMORY");
+
+    // test 2: a buffer of a size
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "no_memory_init_sized",
+                  ( (d_container_code(d_buffer_common_init_sized(
+                                          &got,
+                                          &count,
+                                          &capacity,
+                                          1,
+                                          huge)) ==
+                     D_CONTAINER_STATUS_NO_MEMORY)  &&
+                    (got == NULL)                   &&
+                    (capacity == 0) ),
+                  "A buffer without memory should have no capacity");
+
+    // test 3: a buffer filled with one value
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "no_memory_init_fill",
+                  ( (d_container_code(d_buffer_common_init_fill(
+                                          &got,
+                                          &count,
+                                          &capacity,
+                                          1,
+                                          huge,
+                                          &one)) ==
+                     D_CONTAINER_STATUS_NO_MEMORY)  &&
+                    (got == NULL)                   &&
+                    (count == 0) ),
+                  "A buffer without memory should hold nothing");
+
+    // test 4: a buffer copied, with room to spare
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "no_memory_init_from_data",
+                  ( (d_container_code(d_buffer_common_init_from_data(
+                                          &got,
+                                          &count,
+                                          &capacity,
+                                          1,
+                                          &one,
+                                          1,
+                                          huge)) ==
+                     D_CONTAINER_STATUS_NO_MEMORY)  &&
+                    (got == NULL)                   &&
+                    (count == 0) ),
+                  "A copy without memory should hold nothing");
+
+    // test 5: a chunk
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "no_memory_chunk_new",
+                  ( (d_container_code(d_buffer_common_chunk_new(1,
+                                                                huge,
+                                                                &chunk)) ==
+                     D_CONTAINER_STATUS_NO_MEMORY)  &&
+                    (chunk == NULL) ),
+                  "A chunk without memory should be NULL");
 
     return result;
 }
@@ -429,6 +568,7 @@ d_tests_buffer_common_capacity_all(
     bool result = true;
 
     result &= d_tests_buffer_common_alloc(_suite);
+    result &= d_tests_buffer_common_out_of_memory(_suite);
     result &= d_tests_buffer_common_calc_growth(_suite);
     result &= d_tests_buffer_common_ensure_capacity(_suite);
     result &= d_tests_buffer_common_resize_to_fit(_suite);

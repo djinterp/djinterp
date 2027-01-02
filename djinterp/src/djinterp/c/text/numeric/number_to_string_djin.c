@@ -31,7 +31,7 @@
 #include "../../../../../inc/djinterp/c/option/option_common.h"  // dj_option_result
 #include "../../../../../inc/djinterp/c/option/option_env_registry.h"  // dj_option_env_registry
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
+#include <re_std/c/cstdint/dstdint.h>  // RE_STD_HAS_INT64
 
 
 //==============================================================================

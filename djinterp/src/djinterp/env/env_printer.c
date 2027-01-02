@@ -50,7 +50,7 @@
 #include "../../../inc/djinterp/config/env/cfg_env_printer.h"    // defaults
 #include "../../../inc/djinterp/env/env_printer_options.h"       // the djin
 // re_std
-#include "../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, int64_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, int64_t
 
 #if RE_STD_HAS_INT64
 

@@ -79,7 +79,7 @@ TABLE OF CONTENTS
 #include "./arg_common.h"                       // dj_arg_buffer,
                                                 // dj_arg_string_list, statuses
 // re_std
-#include "../../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

@@ -75,7 +75,7 @@ TABLE OF CONTENTS
 #include "./test_concurrent.h"       // dj_test_concurrent_report
 #include "./test_stress_options.h"   // dj_test_stress_options
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t
 
 
 D_EXTERN_C_BEGIN

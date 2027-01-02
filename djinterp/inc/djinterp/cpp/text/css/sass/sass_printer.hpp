@@ -72,7 +72,7 @@ TABLE OF CONTENTS
 #include "./sass.hpp"             // DSassString,
                                   // has_render_to_scss_source_method, ...
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint8_t
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 

@@ -9,6 +9,10 @@
 # desc_session_tests_cpp into the current folder.
 set -e
 R=${1:?usage: build.sh DJINTERP_ROOT [CC] [STD] [CXX] [CXXSTD] [EXTRA]}
+# re_std's headers, which djinterp's include: the checkout RE_STD_ROOT names,
+# or the pinned copy
+RE_STD_ROOT=$(python3 -I "$R/scripts/ci/re_std_root.py") || exit 2
+export RE_STD_ROOT CPATH="$RE_STD_ROOT/include${CPATH:+:$CPATH}"
 CC=${2:-gcc}
 STD=${3:-c99}
 CXX=${4:-g++}

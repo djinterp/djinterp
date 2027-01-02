@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/c/log/log_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -69,7 +69,7 @@ TABLE OF CONTENTS
 #include "../msg/msg_code.h"                // struct dj_msg_module
 #include "../option/option_env_registry.h"  // the djin
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // RE_STD_HAS_INT64, uint32_t
 
 #if RE_STD_HAS_INT64
 
@@ -115,8 +115,9 @@ D_EXTERN_C_BEGIN
 #define D_LOG_OTLP_NAMES_SCOPED  2u
 
 //   what JSON lines and otlp do with a text that isn't valid UTF-8,
-// log.json_utf8's values (the log's decision 52). Text lines write the
-// bytes as they are.
+// log.json_utf8's values (the log's decision 52). A text line is never
+// refused: a fact in quotes has U+FFFD for each invalid run, and one that
+// needs none, as the body, goes as it is.
 
 // D_LOG_JSON_UTF8_STREAM
 //   constant: as the stream says, else the build.

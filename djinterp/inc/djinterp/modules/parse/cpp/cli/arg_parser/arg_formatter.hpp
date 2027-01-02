@@ -86,7 +86,7 @@ TABLE OF CONTENTS
 #include "./arg_type.hpp"                             // DConversionFailure
 #include "../../../c/cli/arg_parser/arg_formatter.h"  // dj_arg_formatter
 // re_std
-#include "../../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 namespace djinterp

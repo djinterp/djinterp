@@ -67,7 +67,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "./djinterp.h"  // framework root
 // re_std
-#include "../../re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint16_t, uint32_t, uint64_t
 
 
 //==============================================================================

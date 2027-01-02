@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/container/registry/registry.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.16
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/registry/registry.h"  // corresponding header
 // djinterp
@@ -2395,7 +2395,8 @@ d_registry_shrink_to_fit(
     // shrink row array
     if (_registry->capacity > _registry->count)
     {
-        size_t bytes = 0;
+        size_t bytes    = 0;
+        void*  rows_new = NULL;
 
         // fewer rows than the capacity fit; a size that wraps means a
         // corrupt count
@@ -2406,13 +2407,21 @@ d_registry_shrink_to_fit(
             return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
         }
 
-        void* rows_new = realloc(_registry->rows,
-                                 bytes);
-
-        if ( (_registry->count != 0) &&
-             (!rows_new) )
+        // no rows, no storage; what realloc makes of a size of 0 is up to
+        // each C library, and undefined in C23
+        if (bytes == 0)
         {
-            return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
+            free(_registry->rows);
+        }
+        else
+        {
+            rows_new = realloc(_registry->rows,
+                               bytes);
+
+            if (!rows_new)
+            {
+                return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
+            }
         }
 
         _registry->rows     = rows_new;
@@ -2422,7 +2431,8 @@ d_registry_shrink_to_fit(
     // shrink lookup array
     if (_registry->lookup_capacity > _registry->lookup_count)
     {
-        size_t bytes = 0;
+        size_t                           bytes      = 0;
+        struct dj_registry_lookup_entry* lookup_new = NULL;
 
         // fewer entries than the capacity fit; a size that wraps means a
         // corrupt count
@@ -2433,14 +2443,21 @@ d_registry_shrink_to_fit(
             return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
         }
 
-        struct dj_registry_lookup_entry* lookup_new =
-            (struct dj_registry_lookup_entry*)realloc(_registry->lookup,
-                                                      bytes);
-
-        if ( (_registry->lookup_count != 0) &&
-             (!lookup_new) )
+        // no entries, no storage, as with the rows
+        if (bytes == 0)
         {
-            return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
+            free(_registry->lookup);
+        }
+        else
+        {
+            lookup_new = (struct dj_registry_lookup_entry*)realloc(
+                             _registry->lookup,
+                             bytes);
+
+            if (!lookup_new)
+            {
+                return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
+            }
         }
 
         _registry->lookup          = lookup_new;

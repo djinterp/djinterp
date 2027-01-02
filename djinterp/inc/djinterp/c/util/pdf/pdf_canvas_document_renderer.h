@@ -83,7 +83,7 @@ TABLE OF CONTENTS
 #include "../document/document_renderer.h"  // dj_doc_renderer
 #include "./pdf_canvas.h"                   // dj_pdf_canvas
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 D_EXTERN_C_BEGIN

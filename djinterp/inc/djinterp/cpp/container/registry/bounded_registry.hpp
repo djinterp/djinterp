@@ -87,8 +87,8 @@ TABLE OF CONTENTS
                                                    // rekey policies
 #include "../../../c/container/container_codes.h"  // dj_container_status
 // re_std
-#include "../../../../re_std/cpp/expected/expected.hpp"    // re_std::expected
-#include "../../../../re_std/cpp/expected/unexpected.hpp"  // re_std::unexpected
+#include <re_std/cpp/expected/expected.hpp>    // re_std::expected
+#include <re_std/cpp/expected/unexpected.hpp>  // re_std::unexpected
 
 
 NS_DJINTERP

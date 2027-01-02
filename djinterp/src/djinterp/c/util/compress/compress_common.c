@@ -53,7 +53,7 @@
 #include "../../../../../inc/djinterp/config/c/util/compress/cfg_compress.h"  // D_INTERNAL_COMPRESS_GZIP_OS
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_sink
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, UINT64_MAX
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, UINT64_MAX
 // codecs, each where the build links it (cfg_compress.h)
 #if D_INTERNAL_COMPRESS_ZLIB_LEAF
     #include <zlib.h>  // z_stream, deflate, inflate

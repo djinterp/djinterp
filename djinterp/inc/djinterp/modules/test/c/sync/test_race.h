@@ -79,7 +79,7 @@ TABLE OF CONTENTS
 #include "./test_thread.h"              // dj_test_predicate_fn
 #include "./test_race_options.h"        // dj_test_race_probe_options
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t
 
 
 D_EXTERN_C_BEGIN

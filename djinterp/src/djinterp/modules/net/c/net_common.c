@@ -18,7 +18,7 @@
 // std
 #include <string.h>  // memchr, memcmp, memcpy, memset
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, SIZE_MAX
 
 
 /**

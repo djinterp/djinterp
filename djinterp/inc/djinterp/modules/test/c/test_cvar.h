@@ -113,8 +113,8 @@ TABLE OF CONTENTS
 #include "../../../c/djinterp.h"                     // framework root
 #include "../../../c/container/registry/registry.h"  // dj_registry, iterators
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint16_t,
-                                                   // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint16_t,
+                                       // uint32_t
 
 
 D_EXTERN_C_BEGIN

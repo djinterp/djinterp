@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/functional/filter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -311,6 +311,12 @@ NS_INTERNAL
             for (std::size_t i = _start; i < limit; i += _step)
             {
                 result.push_back(i);
+
+                // a step past the end may wrap around to the front
+                if (_step >= limit - i)
+                {
+                    break;
+                }
             }
 
             return result;

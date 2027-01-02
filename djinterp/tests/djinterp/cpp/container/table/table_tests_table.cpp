@@ -22,7 +22,7 @@
 #include "table_tests.hpp"  // D_TBL_CHECK, the declarations
 #include <djinterp/cpp/container/table/table.hpp>  // under test
 // re_std
-#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uint_least64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // uint_least64_t
 
 
 NS_DJINTERP

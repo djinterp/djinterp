@@ -147,8 +147,8 @@ TABLE OF CONTENTS
 #include "../djinterp.h"  // framework root
 #include "./kv.h"         // D_KV_OFFSET, D_KV_WIDTH, d_kv_load_unsigned
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // int64_t, uint16_t, uint32_t,
-                                                // uint64_t, UINT32_MAX
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, uint16_t, uint32_t,
+                                       // uint64_t, UINT32_MAX
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h

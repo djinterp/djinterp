@@ -141,7 +141,7 @@ TABLE OF CONTENTS
 // bitwisedom
 #include "./bits.hpp"  // DU64, DI64, DEncoding
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t
 
 
 namespace bitwisedom

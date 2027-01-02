@@ -34,6 +34,7 @@
 * face (src/djinterp/modules/test/c/test_suite.c), db_*.c and the layer's
 * sources, and -Iinc -Itests/djinterp/modules/db/c/mongodb, against the MongoDB
 * C driver and libbson.
+* re_std's include folder is on CPATH, as scripts/ci/re_std_env.sh puts it.
 *
 *
 * requires:  C17
@@ -76,7 +77,7 @@
 #include "../../../../../../inc/djinterp/modules/db/env/mongodb/env_mongodb.h" // mongoc.h
 #include "../../../../../../inc/djinterp/modules/db/config/c/mongodb/cfg_mongodb_connection.h"  // the defaults
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, INT64_MAX
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, INT64_MAX
 
 
 //==============================================================================

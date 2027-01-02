@@ -14,6 +14,7 @@
 * the fixed-size matrix's.
 *
 *   Build (from the repo root), at any level from C++98:
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     c++ -std=c++98 -Wall -Wextra -Werror -pedantic-errors -Iinc              \
 *     tests/djinterp/modules/math/cpp/linear_algebra/t_dynamic_matrix_face.cpp \
 *     -o t -lm

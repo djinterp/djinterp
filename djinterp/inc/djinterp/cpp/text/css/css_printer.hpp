@@ -69,7 +69,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"  // framework root
 #include "./css.hpp"           // DCssString, has_render_to_css_method, ...
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint8_t
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 

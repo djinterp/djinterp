@@ -21,8 +21,8 @@
 // djinterp
 #include "../../../../../inc/djinterp/config/c/text/numeric/cfg_number_to_string.h"  // D_CFG_NTS_EN_FLAGS
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t,
-                                                          // UINT64_C
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, uint64_t,
+                                       // UINT64_C
 
 
 // dj_nts_en_word

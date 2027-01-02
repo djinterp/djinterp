@@ -15,7 +15,7 @@
 // std
 #include <string.h>
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint64_t
 
 
 // D_INTERNAL_SWAP_BLOCK

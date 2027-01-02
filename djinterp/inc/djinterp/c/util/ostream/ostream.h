@@ -158,7 +158,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.h"  // framework root
 #include "../sink_common.h"  // struct dj_pack_sink, struct dj_pack_text
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
+#include <re_std/c/cstdint/dstdint.h>  // RE_STD_HAS_INT64
 
 #if !defined(D_INLINE)
     #error "ostream.h needs D_INLINE; define it or set D_CFG_DEFINE_INLINE to 1"

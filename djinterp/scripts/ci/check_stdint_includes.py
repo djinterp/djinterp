@@ -5,12 +5,10 @@
 # The style guides' rule for the fixed-width integers: they come from re_std,
 # so no C or C++ file includes <stdint.h>, <cstdint>, <inttypes.h> or
 # <cinttypes> itself. A C file includes re_std's cstdint/dstdint.h, a C++
-# file cstdint/cstdint.hpp. dstdint.h, which wraps the system's header, and
-# its conformance harness, which compares against it, are the two files the
-# rule exempts, with bitwisedom's platform checks, which compile against the
-# platform's own headers alone, and the wasm module's small C library and
-# its checks: the library is a wasm32 build's C runtime, and the checks
-# compile against it or the system's.
+# file cstdint/cstdint.hpp. The rule exempts bitwisedom's platform checks,
+# which compile against the platform's own headers alone, and the wasm
+# module's small C library and its checks: the library is a wasm32 build's C
+# runtime, and the checks compile against it or the system's.
 #   Some files still include the system's headers, until they are swept.
 # --known holds a run to that list: a file the list has is allowed, a
 # new one fails the run, and a file on the list that no longer includes one
@@ -30,7 +28,7 @@
 # path:      /scripts/ci/check_stdint_includes.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-#                                                            revised: 2026.11.30
+#                                                            revised: 2026.12.28
 #*******************************************************************************
 import argparse
 import os
@@ -42,8 +40,6 @@ TREE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(
 EXTENSIONS = ('.h', '.c', '.hpp', '.cpp', '.inl', '.ipp', '.tpp')
 DIRECT = re.compile(r'^\s*#\s*include\s*<(stdint\.h|cstdint|inttypes\.h|'
                     r'cinttypes)>', re.M)
-EXEMPT = {'inc/re_std/c/cstdint/dstdint.h',
-          'tests/re_std/c/cstdint/t_dstdint.c'}
 # bitwisedom's platform checks compile against the platform's own headers
 # alone (check_platform.cmake gives them nothing of djinterp), so they may
 # include <stdint.h> as the platform has it
@@ -76,8 +72,8 @@ def main():
                     continue
                 path = os.path.join(directory, entry)
                 name = os.path.relpath(path, tree).replace(os.sep, '/')
-                if (name in EXEMPT or name.startswith(EXEMPT_DIRS) or
-                        (name.startswith('tests/') and '/data/' in name)):
+                if ( name.startswith(EXEMPT_DIRS) or
+                     (name.startswith('tests/') and '/data/' in name) ):
                     continue
                 with open(path, encoding='utf-8', errors='replace') as handle:
                     headers = DIRECT.findall(handle.read())

@@ -91,9 +91,9 @@ TABLE OF CONTENTS
 #include "db_common.hpp"                 // NS_DB
 #include "../../../env/cpp/env_cpp98.h"  // D_ENV_CPP98_HAS_EXCEPTION
 // re_std
-#include "../../../../re_std/cpp/expected/expected.hpp"    // re_std::expected
-#include "../../../../re_std/cpp/expected/expected_compare.hpp"  // operator==
-#include "../../../../re_std/cpp/expected/unexpected.hpp"  // re_std::unexpected
+#include <re_std/cpp/expected/expected.hpp>    // re_std::expected
+#include <re_std/cpp/expected/expected_compare.hpp>  // operator==
+#include <re_std/cpp/expected/unexpected.hpp>  // re_std::unexpected
 
 
 NS_DJINTERP

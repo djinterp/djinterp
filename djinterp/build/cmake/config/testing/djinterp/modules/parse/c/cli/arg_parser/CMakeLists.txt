@@ -92,6 +92,7 @@ get_filename_component(DJINTERP_ARG_PARSER_ROOT
 # whether the compiler builds a level as itself, asked of every level
 # below; the enclosing project has it already
 include("${DJINTERP_ARG_PARSER_ROOT}/build/cmake/djinterp/standards.cmake")
+include("${DJINTERP_ARG_PARSER_ROOT}/build/cmake/djinterp/re_std.cmake")
 
 set(DJINTERP_ARG_PARSER_C_LEVELS "99;11;17;23" CACHE STRING
     "C levels the argument parser's C suites are built and run at")
@@ -319,9 +320,7 @@ add_library(djinterp_arg_parser_testing STATIC
     "${_src}/c/text/text_wrap.c"
     "${_src}/c/text/unicode/utf.c"
     # the sinks the parser writes through
-    "${_src}/c/util/sink_common.c"
-    # re_std's one C source: what the fixed-width integer header declares
-    "${DJINTERP_ARG_PARSER_ROOT}/src/re_std/c/cstdint/dstdint.c")
+    "${_src}/c/util/sink_common.c")
 
 set_target_properties(djinterp_arg_parser_testing PROPERTIES
     C_STANDARD          99
@@ -329,7 +328,7 @@ set_target_properties(djinterp_arg_parser_testing PROPERTIES
     C_EXTENSIONS        OFF)
 
 target_include_directories(djinterp_arg_parser_testing
-    PUBLIC "${DJINTERP_ARG_PARSER_ROOT}/inc")
+    PUBLIC "${DJINTERP_ARG_PARSER_ROOT}/inc" "${DJINTERP_RE_STD_INCLUDE}")
 
 # PUBLIC, not PRIVATE: testing mode changes knobs across the tree, which the
 # library and every consumer must agree on. re_std's knob is set beside

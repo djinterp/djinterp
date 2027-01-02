@@ -41,8 +41,8 @@
 #include "../../../../../inc/djinterp/tools/dawk/dscan.h"  // the block's end
 #include "../../../../../inc/djinterp/tools/dawk/dsource.h"  // a list's records
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t,
-                                                          // RE_STD_HAS_INT64
+#include <re_std/c/cstdint/dstdint.h>  // int64_t,
+                                       // RE_STD_HAS_INT64
 
 #if RE_STD_HAS_INT64
 

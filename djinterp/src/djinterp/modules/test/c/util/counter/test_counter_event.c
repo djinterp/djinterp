@@ -19,7 +19,7 @@
 #include "../../../../../../../inc/djinterp/c/util/counter/counter_event.h"  // dj_counter_event
 #include "../../../../../../../inc/djinterp/modules/test/c/util/counter/test_counter.h"  // dj_test_tally
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 /*

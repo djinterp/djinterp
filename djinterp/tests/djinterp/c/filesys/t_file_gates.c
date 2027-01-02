@@ -26,6 +26,7 @@
 *     wide       D_INTERNAL_FILE_WIDE: paths read as UTF-8, handed to Windows
 *                as UTF-16
 *   By hand, from the repo root, for the target's compiler:
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     cc -E -Iinc tests/djinterp/c/filesys/t_file_gates.c | grep D_FILE_GATE
 *
 *

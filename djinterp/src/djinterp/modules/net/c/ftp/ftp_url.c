@@ -27,7 +27,7 @@
 #include "../../../../../../inc/djinterp/modules/net/c/net_url.h"  // d_net_url_decode, d_net_url_encode
 #include "./ftp_internal.h"  // shared helpers
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t
+#include <re_std/c/cstdint/dstdint.h>  // uint16_t
 
 
 //==============================================================================

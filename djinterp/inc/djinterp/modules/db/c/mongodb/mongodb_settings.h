@@ -76,8 +76,8 @@ TABLE OF CONTENTS
 #include "../../../../c/djinterp.h"  // framework root
 #include "./mongodb_common.h"        // dj_mongodb, dj_mongodb_document_format
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: section 1.5's floor;
-                                                      // int64_t
+#include <re_std/c/cstdint/dstdint.h>  // INT64_MAX: section 1.5's floor;
+                                       // int64_t
 
 
 D_EXTERN_C_BEGIN

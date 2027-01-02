@@ -51,7 +51,7 @@
 #include "cpp.hpp"                          // symbol_kind
 #include "./dom_node.hpp"                   // DDomStringId, DDomNode
 // re_std
-#include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint16_t
 
 
 NS_DJINTERP

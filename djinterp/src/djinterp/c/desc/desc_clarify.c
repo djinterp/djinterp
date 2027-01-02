@@ -33,7 +33,7 @@
 #include <stdio.h>   // snprintf
 #include <string.h>  // memset, strlen, strcmp
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, int64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, int64_t
 
 
 //==============================================================================

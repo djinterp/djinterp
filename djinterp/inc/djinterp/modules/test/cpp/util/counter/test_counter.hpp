@@ -103,7 +103,7 @@ TABLE OF CONTENTS
 #include "../../../../../cpp/util/counter/counter.hpp"  // DCounter
 #include "./test_counter_options.hpp"                   // DTestCounterOptions
 // re_std
-#include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int64_t
 
 
 NS_DJINTERP

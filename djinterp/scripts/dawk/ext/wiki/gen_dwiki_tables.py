@@ -139,7 +139,7 @@ def main():
     out.write("#ifndef DJINTERP_TOOLS_DAWK_EXT_WIKI_DWIKI_TABLES_H\n")
     out.write("#define DJINTERP_TOOLS_DAWK_EXT_WIKI_DWIKI_TABLES_H 1\n\n")
     out.write("// re_std\n"
-              "#include \"../../../../../../inc/re_std/c/cstdint/dstdint.h\""
+              "#include <re_std/c/cstdint/dstdint.h>"
               "  // int32_t, uint32_t\n\n")
     out.write("// D_INTERNAL_DWIKI_UNICODE_VERSION\n"
               "//   constant: the Unicode version the tables follow, Python's"

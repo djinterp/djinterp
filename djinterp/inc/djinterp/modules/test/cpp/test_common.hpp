@@ -82,8 +82,8 @@ TABLE OF CONTENTS
 #include "../../../cpp/djinterp.hpp"      // framework root
 #include "../../../cpp/meta/kv_pair.hpp"  // DKvPair, the metadata row
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
-                                                       //   re_std::uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int32_t,
+                                           //   re_std::uint32_t
 
 
 NS_DJINTERP

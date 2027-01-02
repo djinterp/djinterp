@@ -69,7 +69,7 @@ TABLE OF CONTENTS
 #include "../../../../c/util/document/layout/layout.h"        // dj_layout_node
 #include "./test_report.h"                                    // dj_test_report
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 D_EXTERN_C_BEGIN

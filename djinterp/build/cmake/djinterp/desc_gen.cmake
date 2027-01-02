@@ -78,7 +78,8 @@ elseif(NOT TARGET djinterp_desc_gen)
         C_EXTENSIONS        OFF
         FOLDER              "djinterp/tools")
     target_include_directories(djinterp_desc_gen PRIVATE
-        "${_djinterp_desc_gen_root}/inc")
+        "${_djinterp_desc_gen_root}/inc"
+        "${DJINTERP_RE_STD_INCLUDE}")
 
     if(MSVC)
         target_compile_options(djinterp_desc_gen PRIVATE /utf-8

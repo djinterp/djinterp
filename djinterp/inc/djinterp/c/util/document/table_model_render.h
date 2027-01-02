@@ -85,7 +85,7 @@ TABLE OF CONTENTS
 #include "./document_renderer.h"           // dj_doc_renderer
 #include "./table_model_render_options.h"  // the options
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 D_EXTERN_C_BEGIN

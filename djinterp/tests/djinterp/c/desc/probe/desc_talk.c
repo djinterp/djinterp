@@ -24,7 +24,7 @@
 #include "djinterp/c/desc/desc_fr.h"                    // French
 #include "djinterp/c/container/stack/min_stack_desc.h"  // the stack
 // re_std
-#include "re_std/c/cstdint/dstdint.h"  // uint8_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t
 
 
 /**

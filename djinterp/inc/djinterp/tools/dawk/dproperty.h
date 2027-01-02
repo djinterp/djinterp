@@ -59,7 +59,7 @@ TABLE OF CONTENTS
 #include "./dschema.h"  // dj_schema
 #include "./dss.h"      // dj_dss_sheet, dj_dss_declaration
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

@@ -12,6 +12,7 @@
 * include, so that the test is the same on every system.
 *
 *   Build (from the repo root), at any language level from C99:
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
 *        tests/djinterp/modules/math/c/core/t_macro_names.c -o t_macro_names   \
 *        -lm

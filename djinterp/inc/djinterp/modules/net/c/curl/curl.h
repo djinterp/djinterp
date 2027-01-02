@@ -101,7 +101,7 @@ TABLE OF CONTENTS
 #include "../http/http.h"                    // dj_http_version
 #include "./curl_options.h"                  // dj_curl_options
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 D_EXTERN_C_BEGIN

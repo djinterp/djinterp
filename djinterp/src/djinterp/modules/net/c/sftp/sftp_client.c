@@ -32,10 +32,10 @@
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"  // dj_ssh_writer
 #include "./sftp_client_internal.h"  // shared helpers
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t,
-                                                             // uint32_t,
-                                                             // uint64_t,
-                                                             // UINT32_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t,
+                                       // uint32_t,
+                                       // uint64_t,
+                                       // UINT32_MAX
 
 
 //==============================================================================
