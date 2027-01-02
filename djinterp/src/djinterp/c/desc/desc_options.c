@@ -1009,6 +1009,30 @@ d_desc_option_language(void)
 #else  // !D_DESC_OPTIONS_BUILT: the knobs decide alone
 
 /*
+d_desc_djin
+  None: this build leaves the djin out.
+*/
+struct dj_option_env*
+d_desc_djin(void)
+{
+    return NULL;
+}
+
+/*
+d_desc_register
+  Nothing to register.
+*/
+struct dj_option_result
+d_desc_register(
+    struct dj_option_env_registry* _registry
+)
+{
+    (void)_registry;
+
+    return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
+}
+
+/*
 d_desc_declare
   Options are not built: there is nothing to declare, and any type is declared.
 */

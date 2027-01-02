@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/desc_units_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./desc_tests.h"  // corresponding header
 
@@ -1189,7 +1189,11 @@ d_tests_desc_units_options(
                      (uint32_t)D_CFG_DESC_RING);
     }
 #else
+    // the djin left out: none to give, and none to register
     (void)unnamed;
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_djin() == NULL) &&
+                   (!d_desc_register(NULL).is_ok) ));
 #endif
 
     return;

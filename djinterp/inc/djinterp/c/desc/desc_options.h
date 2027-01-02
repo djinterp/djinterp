@@ -68,7 +68,7 @@
 * path:      /inc/djinterp/c/desc/desc_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -305,10 +305,18 @@ D_EXTERN_C_BEGIN
 //   constant: how many variables the djin declares.
 #define D_DESC_VARS           24u
 
+D_EXTERN_C_END
+
+#endif  // D_DESC_OPTIONS_BUILT
+
+#if RE_STD_HAS_INT64
+
+D_EXTERN_C_BEGIN
+
 /**
  * @brief desc's djin: its frame, static, ready before the program runs.
  *
- * @return the frame; never null.
+ * @return the frame; null in a build without the djin (D_DESC_OPTIONS_BUILT 0).
  */
 struct dj_option_env*
 d_desc_djin(void);
@@ -319,7 +327,7 @@ d_desc_djin(void);
  * @brief Registers desc's djin, so the registry's settings reach it.
  *
  * @param[in,out] _registry  the registry; null for the program's.
- * @return as d_option_env_registry_add.
+ * @return as d_option_env_registry_add; INVALID_ARGUMENT without the djin.
  */
 struct dj_option_result
 d_desc_register(
@@ -328,7 +336,7 @@ d_desc_register(
 
 D_EXTERN_C_END
 
-#endif  // D_DESC_OPTIONS_BUILT
+#endif  // RE_STD_HAS_INT64
 
 
 //==============================================================================

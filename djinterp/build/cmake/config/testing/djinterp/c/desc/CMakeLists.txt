@@ -22,6 +22,8 @@
 #       suite and units built with D_CFG_DESC_OF_DB_SECRETS and
 #       D_CFG_DESC_OF_NET_SECRETS at 1 and at 2, where the vendors' and
 #       net's describers show more of their secrets.
+#     - c_desc_no_options_tests: the same suite and units built without
+#       desc's djin (D_CFG_DESC_OPTIONS 0), where the knobs decide alone.
 #     - c_desc_registry_tests: desc's name registry, over types of the
 #       suite's own, with its runner in this directory. It links no
 #       describer, which a program that finds only the types it registers
@@ -64,7 +66,7 @@
 #
 # path:      /build/cmake/config/testing/djinterp/c/desc/CMakeLists.txt
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-#                                                            revised: 2026.12.28
+#                                                            revised: 2026.12.30
 # =============================================================================
 
 set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/desc")
@@ -132,6 +134,12 @@ djinterp_add_test_executable(c_desc_secrets_shown_tests
     INCLUDES  "${_tests_dir}"
     DEFINES   D_CFG_DESC_OF_DB_SECRETS=2
               D_CFG_DESC_OF_NET_SECRETS=2)
+
+# and where desc's settings are left out
+djinterp_add_test_executable(c_desc_no_options_tests
+    SOURCES   ${_desc_suite}
+    INCLUDES  "${_tests_dir}"
+    DEFINES   D_CFG_DESC_OPTIONS=0)
 
 # the name registry, with no describer to link; without it, where it finds
 # nothing; and with every type found, where it links them all
